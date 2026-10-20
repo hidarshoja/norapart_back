@@ -21,4 +21,4 @@ const Notification = (sequelize, DataTypes)=>{
     return Notification;
 }
 
-export default Notification;
+module.exports = Notification;

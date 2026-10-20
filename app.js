@@ -1,26 +1,23 @@
-import express from 'express'; 
-import cors from 'cors';
-import cookieParser from "cookie-parser";
-import path from 'path';
-import dotenv from 'dotenv';
-import db from './models/index.js';
-
-import authRoutes from './routes/auth.routes.js';
-import productRoutes from './routes/product.routes.js';
-import categoryRoutes from './routes/category.routes.js';
-import provinceRoutes from './routes/province.routes.js';
-import orderRoutes from './routes/order.routes.js';
-import settingRoutes from './routes/setting.routes.js';
-import userRoutes from "./routes/user.routes.js";
-import questionRoutes from "./routes/question.routes.js";
-import blogRoutes from "./routes/blog.routes.js";
-import commentRoutes from "./routes/comment.routes.js";
-import ProductCommentRoutes from "./routes/product-comment.routes.js";
-import contactRoutes from "./routes/contact.routes.js";
-import notificationRoutes from "./routes/notification.routes.js";
-import torobProductRoutes from "./routes/torob.routes.js";
-
-
+const express = require('express');
+const cors = require('cors');
+const cookieParser = require('cookie-parser');
+const path = require('path');
+const dotenv = require('dotenv');
+const db = require('./models/index');
+const authRoutes = require('./routes/auth.routes');
+const productRoutes = require('./routes/product.routes');
+const categoryRoutes = require('./routes/category.routes');
+const provinceRoutes = require('./routes/province.routes');
+const orderRoutes = require('./routes/order.routes');
+const settingRoutes = require('./routes/setting.routes');
+const userRoutes = require('./routes/user.routes');
+const questionRoutes = require('./routes/question.routes');
+const blogRoutes = require('./routes/blog.routes');
+const commentRoutes = require('./routes/comment.routes');
+const ProductCommentRoutes = require('./routes/product-comment.routes');
+const contactRoutes = require('./routes/contact.routes');
+const notificationRoutes = require('./routes/notification.routes');
+const torobProductRoutes = require('./routes/torob.routes');
 dotenv.config();
 
 // ! init app
@@ -49,6 +46,9 @@ app.use((req, res, next) => {
 });
 
 // ! routes
+app.get('/', (req, res) => {
+    res.send("Welcome to the API");
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/product", productRoutes);
 app.use("/api/category", categoryRoutes);

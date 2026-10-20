@@ -1,11 +1,8 @@
-import express from 'express';
-import {index,create,update,destroy} from '../controllers/notification.controller.js';
-import {adminRoute, protectRoute} from "../middlewares/auth.middleware.js";
-import {addNotificationValidation, updateNotificationValidate} from "../validation/notification.validation.js";
-import {handleValidationErrors} from "../middlewares/validate.middleware.js";
-
-
-
+const express = require('express');
+const { index,create,update,destroy } = require('../controllers/notification.controller');
+const { adminRoute, protectRoute } = require('../middlewares/auth.middleware');
+const { addNotificationValidation, updateNotificationValidate } = require('../validation/notification.validation');
+const { handleValidationErrors } = require('../middlewares/validate.middleware');
 const route = express.Router();
 
 route.get('/',protectRoute, index)
@@ -14,4 +11,4 @@ route.patch('/:notification_id',protectRoute,adminRoute,updateNotificationValida
 route.delete('/:notification_id',protectRoute,adminRoute, destroy)
 
 
-export default route;
+module.exports = route;

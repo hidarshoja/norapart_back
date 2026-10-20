@@ -1,9 +1,8 @@
-import db from "../models/index.js";
-import {createOrders, getAllOrders, showOrderById} from "../services/order.service.js";
-import axios from "axios";
-
+const db = require('../models/index');
+const { createOrders, getAllOrders, showOrderById } = require('../services/order.service');
+const axios = require('axios');
 // ! get all orders
-export const index = async(req,res)=> {
+const index = async(req,res)=> {
     try{
        const totalPrices = await getAllOrders(db);
 
@@ -14,7 +13,7 @@ export const index = async(req,res)=> {
 }
 
 // ! show user's orders
-export const show = async(req,res)=> {
+const show = async(req,res)=> {
 
     try {
         const orders = await showOrderById(db,req.params);
@@ -26,7 +25,7 @@ export const show = async(req,res)=> {
 }
 
 // ! create new order
-export const create = async(req,res)=>{
+const create = async(req,res)=>{
    try{
 
       const address_id = await createOrders(db,req.body)
@@ -39,7 +38,7 @@ export const create = async(req,res)=>{
 }
 
 // ! add ref code
-export const update = async(req,res) =>{
+const update = async(req,res) =>{
     try {
         await db.Address.update(
             {ref_code: req.body.ref_code,statuse: req.body.status},
@@ -56,7 +55,7 @@ export const update = async(req,res) =>{
 }
 
 //! add payment
-export const payment = async(req,res) =>{
+const payment = async(req,res) =>{
     try{
         const {amount} = req.body
         const merchant_id = await db.Option.findOne({where: { key: 'merchant_id'}})
@@ -82,7 +81,7 @@ export const payment = async(req,res) =>{
     }
 }
 
-export const verify = async(req,res) =>{
+const verify = async(req,res) =>{
     const { authority,amount,user_id,address_id } = req.body
     try {
         const merchant_id = await db.Option.findOne({where: { key: 'merchant_id'}})
@@ -111,7 +110,7 @@ export const verify = async(req,res) =>{
 }
 
 //! cancel or return a product
-export const cancel = async(req,res)=> {
+const cancel = async(req,res)=> {
 
     try {
         await db.Request.create(req.body)
@@ -127,3 +126,5 @@ export const cancel = async(req,res)=> {
     }
 
 }
+
+module.exports = { index, show, create, update, payment, verify, cancel };

@@ -27,6 +27,20 @@ const Product = (sequelize, DataTypes) => {
             type: DataTypes.STRING,
             allowNull: true,
         },
+        cooperation_price: {
+            type: DataTypes.STRING,
+            allowNull: true,
+        },
+        call_for_price: {
+            type: DataTypes.ENUM("active", "inactive"),
+            allowNull: false,
+            defaultValue: "inactive",
+        },
+        product_type: {
+            type: DataTypes.ENUM("single", "group"),
+            allowNull: false,
+            defaultValue: "single",
+        },
         category_id: {
             type: DataTypes.BIGINT.UNSIGNED,
             allowNull: false,
@@ -78,4 +92,4 @@ const Product = (sequelize, DataTypes) => {
     return Product;
 }
 
-export default Product
+module.exports = Product

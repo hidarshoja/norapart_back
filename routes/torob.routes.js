@@ -1,9 +1,9 @@
-import express from "express";
-import { index, show } from "../controllers/torob.controller.js";
+const express = require('express');
+const { index, show } = require('../controllers/torob.controller');
 const router = express.Router();
 
 router.post("/products", index);
 router.post("/product/:slug", show);
 
-export default router;
+module.exports = router;
 

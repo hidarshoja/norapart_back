@@ -1,18 +1,16 @@
-import db from "../models/index.js"
-import bcrypt from "bcryptjs";
-
-
-export const userExist = async (phone) => {
+const db = require('../models/index');
+const bcrypt = require('bcryptjs');
+const userExist = async (phone) => {
     const user = await db.User.findOne({ where: { phone } });
     return user;
 }
 
-export const userExistById = async (id) => {
+const userExistById = async (id) => {
     const user = await db.User.findOne({ where: { id }, attributes: {exclude:['createdAt','updatedAt']} });
     return user;
 }
 
-export const createNewUser = async (body) => {
+const createNewUser = async (body) => {
     const salt = await bcrypt.genSalt(10);
     body.password = await bcrypt.hash(body.password, salt);
 
@@ -25,3 +23,5 @@ export const createNewUser = async (body) => {
      });
     return user;
 }
+
+module.exports = { userExist, userExistById, createNewUser };

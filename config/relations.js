@@ -129,4 +129,4 @@ const defineRelations = (db) => {
   });
 };
 
-export default defineRelations;
+module.exports = defineRelations;

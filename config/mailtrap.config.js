@@ -1,14 +1,15 @@
-import { MailtrapClient } from "mailtrap"
-import dotenv from 'dotenv'
-
+const { MailtrapClient } = require('mailtrap');
+const dotenv = require('dotenv');
 dotenv.config()
 const TOKEN = process.env.MAILTRAP_TOKEN;
 
-export const mailtrapClient = new MailtrapClient({
+const mailtrapClient = new MailtrapClient({
     token: TOKEN,
 });
 
-export const mailtrapSender = {
+const mailtrapSender = {
     email: "hello@demomailtrap.com",
     name: "Norapart Support",
 };
+
+module.exports = { mailtrapClient, mailtrapSender };

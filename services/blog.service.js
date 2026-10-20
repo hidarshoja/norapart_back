@@ -1,5 +1,5 @@
 
-export const addNewBlog = async (db,page,limit) => {
+const addNewBlog = async (db,page,limit) => {
     const offset = (page - 1) * limit;
     const blogs = await db.Blog.findAll({
         order: [['createdAt', 'DESC']],
@@ -29,3 +29,5 @@ export const addNewBlog = async (db,page,limit) => {
     });
     return blogs;
 }
+
+module.exports = { addNewBlog };

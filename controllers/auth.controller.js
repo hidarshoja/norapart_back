@@ -1,10 +1,9 @@
-import db from "../models/index.js";
-import { comparePassword, generateTokens, setCookies, storeRefreshToken } from "../services/token.service.js";
-import { createNewUser, userExist } from "../services/user.service.js";
-import jwt from "jsonwebtoken";
-
+const db = require('../models/index');
+const { comparePassword, generateTokens, setCookies, storeRefreshToken } = require('../services/token.service');
+const { createNewUser, userExist } = require('../services/user.service');
+const jwt = require('jsonwebtoken');
 // ! register a new user
-export const signup = async (req, res) => {
+const signup = async (req, res) => {
     try {
         const userExists = await userExist(req.body.email);
 
@@ -38,7 +37,7 @@ export const signup = async (req, res) => {
 };
 
 // ! login a user
-export const login = async (req, res) => {
+const login = async (req, res) => {
     try {
         const user = await userExist(req.body.phone);
 
@@ -72,7 +71,7 @@ export const login = async (req, res) => {
 };
 
 // ! logout a user
-export const logout = async (req, res) => {
+const logout = async (req, res) => {
     try {
         const refreshToken = req.cookies.refreshToken;
         if (refreshToken) {
@@ -94,7 +93,7 @@ export const logout = async (req, res) => {
 };
 
 //! this will refresh the access token
-export const refreshToken = async (req, res) => {
+const refreshToken = async (req, res) => {
     try {
         const refreshToken = req.cookies.refreshToken;
 
@@ -135,10 +134,12 @@ export const refreshToken = async (req, res) => {
 };
 
 // ! get user profile
-export const getProfile = async (req, res) => {
+const getProfile = async (req, res) => {
     try {
 		res.json(req.user);
 	} catch (error) {
 		res.status(500).json({ message: "Server error", error: error.message });
 	}
 };
+
+module.exports = { signup, login, logout, refreshToken, getProfile };

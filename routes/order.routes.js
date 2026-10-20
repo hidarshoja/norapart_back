@@ -1,9 +1,8 @@
-import express from 'express'
-import {index, create, update, payment,verify,show,cancel} from '../controllers/order.controller.js'
-import {adminRoute, protectRoute} from "../middlewares/auth.middleware.js";
-import {createOrdersValidation, refUpdateOrderValidation} from "../validation/order.validation.js";
-import {handleValidationErrors} from "../middlewares/validate.middleware.js";
-
+const express = require('express');
+const { index, create, update, payment,verify,show,cancel } = require('../controllers/order.controller');
+const { adminRoute, protectRoute } = require('../middlewares/auth.middleware');
+const { createOrdersValidation, refUpdateOrderValidation } = require('../validation/order.validation');
+const { handleValidationErrors } = require('../middlewares/validate.middleware');
 const router = express.Router()
 
 router.get('/',protectRoute,adminRoute,index)
@@ -16,4 +15,4 @@ router.post('/cancel',protectRoute, cancel)
 
 router.patch('/:address_id',protectRoute,refUpdateOrderValidation,handleValidationErrors, update)
 
-export default  router
+module.exports = router

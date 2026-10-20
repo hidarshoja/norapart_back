@@ -1,6 +1,5 @@
-import { body, query } from "express-validator";
-
-export const createCategoryValidation = [
+const { body, query } = require('express-validator');
+const createCategoryValidation = [
   body("name")
     .trim()
     .notEmpty()
@@ -14,7 +13,7 @@ export const createCategoryValidation = [
     .withMessage("عکس دسته بندی را وارد نمایید")
 ];
 
-export const updateCategoryValidation = [
+const updateCategoryValidation = [
   body("name")
       .trim()
       .notEmpty()
@@ -22,3 +21,5 @@ export const updateCategoryValidation = [
       .isString()
       .withMessage("نام دسته را به حروف وارد کنید"),
 ];
+
+module.exports = { createCategoryValidation, updateCategoryValidation };

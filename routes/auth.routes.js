@@ -1,9 +1,8 @@
-import express from "express";
-import { getProfile, login, logout, refreshToken, signup } from "../controllers/auth.controller.js";
-import { validateLogin, validateSignup } from "../validation/auth.validation.js";
-import { handleValidationErrors } from "../middlewares/validate.middleware.js";
-import { protectRoute } from "../middlewares/auth.middleware.js";
-
+const express = require('express');
+const { getProfile, login, logout, refreshToken, signup } = require('../controllers/auth.controller');
+const { validateLogin, validateSignup } = require('../validation/auth.validation');
+const { handleValidationErrors } = require('../middlewares/validate.middleware');
+const { protectRoute } = require('../middlewares/auth.middleware');
 const router = express.Router();
 
 // router.use(handleValidationErrors);
@@ -16,4 +15,4 @@ router.post("/refresh-token", refreshToken);
 
 router.get("/profile", protectRoute,getProfile);
 
-export default router;
+module.exports = router;

@@ -1,9 +1,8 @@
-import express from 'express';
-import {create, createViews, destroy, index, show, update} from "../controllers/blog.controller.js";
-import {adminRoute, protectRoute} from "../middlewares/auth.middleware.js";
-import {handleValidationErrors} from "../middlewares/validate.middleware.js";
-import {addBlogValidation, updateBlogValidation} from "../validation/blog.validation.js";
-
+const express = require('express');
+const { create, createViews, destroy, index, show, update } = require('../controllers/blog.controller');
+const { adminRoute, protectRoute } = require('../middlewares/auth.middleware');
+const { handleValidationErrors } = require('../middlewares/validate.middleware');
+const { addBlogValidation, updateBlogValidation } = require('../validation/blog.validation');
 const router = express.Router();
 
 router.get('/', index)
@@ -17,4 +16,4 @@ router.patch('/:blog_id/views', createViews)
 
 router.delete('/:blog_id', protectRoute,adminRoute, destroy)
 
-export default  router;
+module.exports = router;

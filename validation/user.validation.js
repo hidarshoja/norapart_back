@@ -1,9 +1,8 @@
-import {body} from "express-validator";
-
+const { body } = require('express-validator');
 //! Define the allowed fields
 const allowedFields = ["first_name", "last_name", "email", "phone"];
 
-export const updateUserValidation = [
+const updateUserValidation = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -45,7 +44,7 @@ export const updateUserValidation = [
 ];
 
 
-export const changePasswordValidation = [
+const changePasswordValidation = [
     body("password")
         .trim()
         .isLength({ min: 6, max: 20 }).withMessage("رمز عبور باید بین 6 تا 20 کاراکتر باشد"),
@@ -54,3 +53,5 @@ export const changePasswordValidation = [
         .notEmpty()
         .withMessage('رمز قدیمی را وارد کنید')
 ]
+
+module.exports = { updateUserValidation, changePasswordValidation };

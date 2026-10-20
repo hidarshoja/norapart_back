@@ -1,10 +1,9 @@
-import db from '../models/index.js'
-import bcrypt from "bcryptjs";
-import {userExistById} from "../services/user.service.js";
-import {Op} from "sequelize";
-
+const db = require('../models/index');
+const bcrypt = require('bcryptjs');
+const { userExistById } = require('../services/user.service');
+const { Op } = require('sequelize');
 // ! get all users info
-export const index = async (req, res) => {
+const index = async (req, res) => {
     console.log(req.query)
     const { page=1,limit=10,all=false } = req.query;
 
@@ -42,7 +41,7 @@ export const index = async (req, res) => {
 }
 
 // ! get single user
-export const show = async (req, res) => {
+const show = async (req, res) => {
     try{
         const {user_id} = req.params;
         const user= await db.User.findByPk(user_id);
@@ -58,7 +57,7 @@ export const show = async (req, res) => {
 }
 
 // ! change active or inactive a user
-export const changeStatus = async (req, res) => {
+const changeStatus = async (req, res) => {
     const {user_id} = req.params;
     try{
         const user = await userExistById(user_id)
@@ -79,7 +78,7 @@ export const changeStatus = async (req, res) => {
 }
 
 // ! change password of account
-export const changePassword = async (req, res) => {
+const changePassword = async (req, res) => {
     const {user_id} = req.params;
     try{
         const user = await userExistById(user_id);
@@ -105,7 +104,7 @@ export const changePassword = async (req, res) => {
 }
 
 // ! change users profile
-export const changeProfile = async (req, res) => {
+const changeProfile = async (req, res) => {
     const {user_id} = req.params;
     try{
         const user = await userExistById(user_id)
@@ -121,7 +120,7 @@ export const changeProfile = async (req, res) => {
 }
 
 // ! make a user role as admin or user
-export const changeRole = async (req, res) => {
+const changeRole = async (req, res) => {
     const {user_id} = req.params;
     try{
         const user = await userExistById(user_id)
@@ -142,3 +141,5 @@ export const changeRole = async (req, res) => {
         return res.status(500).send({error:err.message});
     }
 }
+
+module.exports = { index, show, changeStatus, changePassword, changeProfile, changeRole };

@@ -1,7 +1,6 @@
-import os from 'os'
-import crypto from 'crypto'
-
-export const getLocalIPAddress = () => {
+const os = require('os');
+const crypto = require('crypto');
+const getLocalIPAddress = () => {
     const networkInterfaces = os.networkInterfaces();
     for (const interfaceName in networkInterfaces) {
         for (const iface of networkInterfaces[interfaceName]) {
@@ -13,7 +12,7 @@ export const getLocalIPAddress = () => {
     return 'Unable to determine local IP';
 };
 
-export function getMacAddress() {
+function getMacAddress() {
     const networkInterfaces = os.networkInterfaces();
   
     for (const interfaceName in networkInterfaces) {
@@ -31,7 +30,7 @@ export function getMacAddress() {
   }
 
 
-export function generateHardwareHash() {
+function generateHardwareHash() {
     const data = [
         os.cpus()[0].model, // CPU model
         os.totalmem(),      // Total memory
@@ -44,3 +43,5 @@ export function generateHardwareHash() {
     console.log("Hardware Hash:", hash);
     return hash;
 }
+
+module.exports = { getLocalIPAddress, getMacAddress, generateHardwareHash };

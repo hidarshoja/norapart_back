@@ -17,4 +17,4 @@ const IpAddress = (sequelize, DataTypes) => {
     return IpAddress;
 }
 
-export default IpAddress
+module.exports = IpAddress

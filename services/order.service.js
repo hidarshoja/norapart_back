@@ -1,7 +1,6 @@
-import db from "../models/index.js";
-import axios from "axios";
-
-export const getAllOrders = async(db)=>{
+const db = require('../models/index');
+const axios = require('axios');
+const getAllOrders = async(db)=>{
     const totalPrices = await db.TotalPrice.findAll({
         order: [['createdAt', 'desc']],
         include: [
@@ -53,7 +52,7 @@ export const getAllOrders = async(db)=>{
     return totalPrices
 }
 
-export const showOrderById = async (db,params)=>{
+const showOrderById = async (db,params)=>{
     const {user_id,mode} = params;
     const orders = await db.TotalPrice.findAll({
         order: [['createdAt', 'desc']],
@@ -82,7 +81,7 @@ export const showOrderById = async (db,params)=>{
 }
 
 //! create an orders
-export const createOrders = async (db,body) =>{
+const createOrders = async (db,body) =>{
     const {formData,cart:carts,total_price,user_id} = body
 
     const total_price_db = await db.TotalPrice.create({total_price:total_price})
@@ -119,3 +118,5 @@ export const createOrders = async (db,body) =>{
     return address.id
 
 }
+
+module.exports = { getAllOrders, showOrderById, createOrders };

@@ -1,10 +1,9 @@
-import db from "../models/index.js";
-import {addNewBlog} from "../services/blog.service.js";
-import saveImageCategory from "../libs/category.upload.js";
-import {generateSlug} from "../libs/slug.js";
-import fs from "fs";
-
-export const index = async(req, res) => {
+const db = require('../models/index');
+const { addNewBlog } = require('../services/blog.service');
+const saveImageCategory = require('../libs/category.upload');
+const { generateSlug } = require('../libs/slug');
+const fs = require('fs');
+const index = async(req, res) => {
     const {page=1 , limit=10, bests=false} = req.query;
     try{
         if(bests) {
@@ -24,7 +23,7 @@ export const index = async(req, res) => {
     }
 }
 
-export const show = async (req, res) => {
+const show = async (req, res) => {
     try{
         const blog= await db.Blog.findByPk(req.params.blog_id,{
             include: [
@@ -57,7 +56,7 @@ export const show = async (req, res) => {
     }
 }
 
-export const create = async(req, res) => {
+const create = async(req, res) => {
     const {name,body,image_url,category} = req.body
     let slug = await generateSlug(name);
     try {
@@ -77,7 +76,7 @@ export const create = async(req, res) => {
 
 }
 
-export const update = async(req, res) => {
+const update = async(req, res) => {
     try{
         const {blog_id} = req.params;
         const blog = await db.Blog.findOne({
@@ -120,7 +119,7 @@ export const update = async(req, res) => {
     }
 }
 
-export const destroy = async(req, res) => {
+const destroy = async(req, res) => {
     try{
         const {blog_id} = req.params;
         const blog = await db.Blog.findOne({
@@ -155,7 +154,7 @@ export const destroy = async(req, res) => {
     }
 }
 
-export const createViews = async(req, res) => {
+const createViews = async(req, res) => {
     const {blog_id} = req.params;
     try {
         const blog = await db.Blog.findByPk(blog_id)
@@ -171,3 +170,5 @@ export const createViews = async(req, res) => {
         return res.status(500).json({error: e});
     }
 }
+
+module.exports = { index, show, create, update, destroy, createViews };

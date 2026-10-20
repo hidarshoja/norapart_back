@@ -23,4 +23,4 @@ const Province = (sequelize, DataTypes) => {
     return Province;
 }
 
-export default Province
+module.exports = Province

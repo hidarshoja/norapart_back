@@ -18,4 +18,4 @@ const RefreshToken =(sequelize,DataTypes) => {
     return RefreshToken;
   };
 
-  export default RefreshToken;
+  module.exports = RefreshToken;

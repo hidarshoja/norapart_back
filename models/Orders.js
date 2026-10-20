@@ -51,4 +51,4 @@ const Order = (sequelize, DataTypes) => {
     return Order;
 }
 
-export default Order
+module.exports = Order

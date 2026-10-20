@@ -49,4 +49,4 @@ const Payment = (sequelize, DataTypes) => {
     return Payment;
 }
 
-export default Payment
+module.exports = Payment

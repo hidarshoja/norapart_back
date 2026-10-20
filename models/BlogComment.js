@@ -34,4 +34,4 @@ const BlogComment = (sequelize, DataTypes) => {
     return BlogComment;
 }
 
-export default BlogComment
+module.exports = BlogComment

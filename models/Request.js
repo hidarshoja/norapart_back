@@ -42,4 +42,4 @@ const Request = (sequelize, DataTypes) => {
     return Request;
 }
 
-export default Request
+module.exports = Request

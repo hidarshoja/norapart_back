@@ -1,6 +1,5 @@
-import  { validationResult } from "express-validator";
-
-export const handleValidationErrors = (req, res, next) => {
+const { validationResult } = require('express-validator');
+const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({
@@ -10,4 +9,4 @@ export const handleValidationErrors = (req, res, next) => {
   next();
 };
 
-
+module.exports = { handleValidationErrors };

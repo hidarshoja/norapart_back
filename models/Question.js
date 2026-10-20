@@ -24,4 +24,4 @@ const Question = (sequelize, DataTypes) => {
     return Question;
 }
 
-export default Question
+module.exports = Question

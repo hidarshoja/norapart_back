@@ -1,6 +1,5 @@
-import db from "../models/index.js";
-
-export const index = async(req,res) => {
+const db = require('../models/index');
+const index = async(req,res) => {
   try{
       const province = await db.Province.findAll({
           include: [
@@ -16,3 +15,5 @@ export const index = async(req,res) => {
       console.log(e)
   }
 }
+
+module.exports = { index };

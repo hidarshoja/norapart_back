@@ -25,4 +25,4 @@ const SuggestionList = (sequelize, DataTypes)=>{
     return SuggestionList;
 }
 
-export default SuggestionList;
+module.exports = SuggestionList;

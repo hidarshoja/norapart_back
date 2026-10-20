@@ -60,4 +60,4 @@ const Address = (sequelize, DataTypes) => {
     return Address;
 }
 
-export default Address
+module.exports = Address

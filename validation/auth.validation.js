@@ -1,6 +1,5 @@
-import { body } from "express-validator"
-
-export const validateSignup = [
+const { body } = require('express-validator');
+const validateSignup = [
   body("first_name")
     .trim()
     .notEmpty().withMessage("نام نمی‌تواند خالی باشد")
@@ -27,7 +26,7 @@ export const validateSignup = [
 ];
 
 
-export const validateLogin = [
+const validateLogin = [
   body("phone")
     .trim()
     .notEmpty().withMessage("شماره تلفن نمی‌تواند خالی باشد")
@@ -39,3 +38,4 @@ export const validateLogin = [
     .isLength({ min: 6, max: 20 }).withMessage("رمز عبور باید بین 6 تا 20 کاراکتر باشد"),
 ];
 
+module.exports = { validateSignup, validateLogin };

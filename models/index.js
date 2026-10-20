@@ -1,39 +1,37 @@
-import { Sequelize, DataTypes } from 'sequelize';
-import config from '../config/config.js';
-import defineRelations from '../config/relations.js';
-
+const { Sequelize, DataTypes } = require('sequelize');
+const config = require('../config/config');
+const defineRelations = require('../config/relations');
 // ! imports models
-import User from './User.js';
-import RefreshToken from './RefreshToken.js';
-import Product from './Product.js';
-import Category from './Category.js';
-import ProductImage from './ProductImage.js';
-import Province from './Province.js';
-import City from './City.js';
-import Order from './Orders.js';
-import Address from './Address.js';
-import TotalPrice from './TotalPrice.js';
-import IpAddress from "./IpAddress.js";
-import Question from "./Question.js";
-import Blog from "./Blog.js";
-import BlogComment from "./BlogComment.js";
-import BlogReplyComment from "./BlogReplyComment.js";
-import ProductComment from "./ProductComment.js";
-import Contact from "./Contact.js";
-import Notification from './Notification.js';
-import Option from './Option.js';
-import Suggestion from "./Suggestion.js";
-import SuggestionList from "./SuggestionList.js";
-import Payment from "./Payment.js";
-import Request from "./Request.js";
-
+const User = require('./User');
+const RefreshToken = require('./RefreshToken');
+const Product = require('./Product');
+const Category = require('./Category');
+const ProductImage = require('./ProductImage');
+const Province = require('./Province');
+const City = require('./City');
+const Order = require('./Orders');
+const Address = require('./Address');
+const TotalPrice = require('./TotalPrice');
+const IpAddress = require('./IpAddress');
+const Question = require('./Question');
+const Blog = require('./Blog');
+const BlogComment = require('./BlogComment');
+const BlogReplyComment = require('./BlogReplyComment');
+const ProductComment = require('./ProductComment');
+const Contact = require('./Contact');
+const Notification = require('./Notification');
+const Option = require('./Option');
+const Suggestion = require('./Suggestion');
+const SuggestionList = require('./SuggestionList');
+const Payment = require('./Payment');
+const Request = require('./Request');
 const conf = config.development;
 
 const sequelize = new Sequelize(
   conf.database,
   conf.username,
   conf.password,
-  { host: conf.host, dialect: conf.dialect , logging: conf.logging, timezone: conf.timezone}
+  { host: conf.host, port: conf.port, dialect: conf.dialect, logging: conf.logging, timezone: conf.timezone }
 );
 
 sequelize.sync({ alter: true });
@@ -71,4 +69,4 @@ db.Request = Request(sequelize, DataTypes)
 defineRelations(db)
 
 
-export default db;
+module.exports = db;

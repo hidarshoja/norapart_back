@@ -1,7 +1,6 @@
-import {mailtrapClient, mailtrapSender} from "../config/mailtrap.config.js";
-import {EMAIL_TEMPLATE} from "./emailTemplate.js";
-
-export  function sendEmail(email,reply) {
+const { mailtrapClient, mailtrapSender } = require('../config/mailtrap.config');
+const { EMAIL_TEMPLATE } = require('./emailTemplate');
+function sendEmail(email,reply) {
     const recipients = [
         {
             email,
@@ -14,3 +13,5 @@ export  function sendEmail(email,reply) {
         html: EMAIL_TEMPLATE.replace('{reply}',reply) ,
     })
 }
+
+module.exports = { sendEmail };

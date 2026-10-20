@@ -1,8 +1,7 @@
-import jwt from "jsonwebtoken";
-import db from "../models/index.js";
-import bcrypt from "bcryptjs";
-
-export const generateTokens = (userId) => {
+const jwt = require('jsonwebtoken');
+const db = require('../models/index');
+const bcrypt = require('bcryptjs');
+const generateTokens = (userId) => {
 	const accessToken = jwt.sign({ userId }, process.env.ACCESS_TOKEN_SECRET, {
 		expiresIn: "1d",
 	});
@@ -14,7 +13,7 @@ export const generateTokens = (userId) => {
 	return { accessToken, refreshToken };
 };
 
-export const storeRefreshToken = async (userId, refreshToken) => {
+const storeRefreshToken = async (userId, refreshToken) => {
     const refreshExist = await db.RefreshToken.findOne({ where: { user_id:userId }});
     if (refreshExist) {
         await db.RefreshToken.update(
@@ -26,7 +25,7 @@ export const storeRefreshToken = async (userId, refreshToken) => {
 	await db.RefreshToken.create({ token: refreshToken, user_id:userId });
 };
 
-export const setCookies = (res, accessToken, refreshToken) => {
+const setCookies = (res, accessToken, refreshToken) => {
 	res.cookie("accessToken", accessToken, {
 		httpOnly: true, // prevent XSS attacks, cross site scripting attack
 		secure: process.env.NODE_ENV === "production",
@@ -41,6 +40,8 @@ export const setCookies = (res, accessToken, refreshToken) => {
 	});
 };
 
-export const comparePassword = async function (password,user_password) {
+const comparePassword = async function (password,user_password) {
 	return bcrypt.compare(password,user_password);
 };
+
+module.exports = { generateTokens, storeRefreshToken, setCookies, comparePassword };

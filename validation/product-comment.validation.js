@@ -1,7 +1,7 @@
-import {body} from "express-validator";
+const { body } = require('express-validator');
 const allowedFields = [ "body","product_id","user_id","rate"];
 
-export const productCommentValidation = [
+const productCommentValidation = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -25,3 +25,4 @@ export const productCommentValidation = [
         .withMessage("توضیحات کامنت به صورت فارسی است"),
 ];
 
+module.exports = { productCommentValidation };

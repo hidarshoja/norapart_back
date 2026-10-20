@@ -33,4 +33,4 @@ const ProductImage = (sequelize, DataTypes) => {
     return ProductImage;
 }
 
-export default ProductImage
+module.exports = ProductImage

@@ -43,4 +43,4 @@ const ProductComment = (sequelize, DataTypes) => {
     return ProductComment;
 }
 
-export default ProductComment
+module.exports = ProductComment

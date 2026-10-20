@@ -1,10 +1,9 @@
-import db from "../models/index.js";
-import {Op,Sequelize } from "sequelize";
-import {generateHardwareHash, getLocalIPAddress, getMacAddress} from "../libs/get-ip.js";
-import moment from 'moment'
-import {getStartOfDay, getStartOfMonthPersian} from "../libs/get-time.js";
-
-export const createViews = async(req,res)=>{
+const db = require('../models/index');
+const { Op,Sequelize } = require('sequelize');
+const { generateHardwareHash, getLocalIPAddress, getMacAddress } = require('../libs/get-ip');
+const moment = require('moment');
+const { getStartOfDay, getStartOfMonthPersian } = require('../libs/get-time');
+const createViews = async(req,res)=>{
     try {
        // const ipAddress = getLocalIPAddress()
        const ipAddress = req.body.unique_id
@@ -38,7 +37,7 @@ export const createViews = async(req,res)=>{
 }
 
 //! get count of view in ip address
-export const getDailyIpCounts = async (req,res) => {
+const getDailyIpCounts = async (req,res) => {
     try {
         const date30DaysAgo = moment().subtract(30, 'days').format('YYYY-MM-DD 00:00:00'); // Start date
         const today = moment().format('YYYY-MM-DD 23:59:59');
@@ -81,7 +80,7 @@ export const getDailyIpCounts = async (req,res) => {
 };
 
 // ! get income by day,month,year
-export const getIncome = async (req,res) => {
+const getIncome = async (req,res) => {
     try {
         // Calculate total price for today
         const todayStart = getStartOfDay();
@@ -124,7 +123,7 @@ export const getIncome = async (req,res) => {
 }
 
 // ! get all options
-export const getAllOptions = async(req,res)=>{
+const getAllOptions = async(req,res)=>{
     try{
         const options = await db.Option.findAll()
         return res.status(200).json(options)
@@ -135,7 +134,7 @@ export const getAllOptions = async(req,res)=>{
 }
 
 // ! get all options
-export const updateOptions = async(req,res)=>{
+const updateOptions = async(req,res)=>{
     try{
         const updates = req.body; // Expecting an array of objects
         if (!Array.isArray(updates) || updates.length === 0) {
@@ -157,7 +156,7 @@ export const updateOptions = async(req,res)=>{
 }
 
 // ! get by keys
-export const getByKey = async (req,res)=>{
+const getByKey = async (req,res)=>{
     const {key} = req.params;
     try {
         const option = await db.Option.findOne({where: {key}})
@@ -170,3 +169,5 @@ export const getByKey = async (req,res)=>{
         return res.status(500).json({error:e});
     }
 }
+
+module.exports = { createViews, getDailyIpCounts, getIncome, getAllOptions, updateOptions, getByKey };

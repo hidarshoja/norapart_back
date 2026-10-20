@@ -1,12 +1,10 @@
-import db from '../models/index.js'
-import { generateSlug } from '../libs/slug.js';
-import saveImages from '../libs/product.upload.js';
-import fs from 'fs'
-import { Sequelize, Op } from "sequelize";
-import moment from "moment-jalaali";
-
-
-export const index = async (req, res) => {
+const db = require('../models/index');
+const { generateSlug } = require('../libs/slug');
+const saveImages = require('../libs/product.upload');
+const fs = require('fs');
+const { Sequelize, Op } = require('sequelize');
+const moment = require('moment-jalaali');
+const index = async (req, res) => {
     try {
         const { page = 1, limit = 10, all = false, mode, categoryId, brand, priceFilter } = req.query;
 
@@ -146,11 +144,23 @@ export const index = async (req, res) => {
 };
 
 
-export const create = async (req, res) => {
+const create = async (req, res) => {
     try {
         
         let slug = await generateSlug(req.body.name);
-        const products = await db.Product.create({ ...req.body, slug });
+        const payload = {
+            ...req.body,
+            slug,
+            call_for_price: req.body.call_for_price === 'active' ? 'active' : 'inactive',
+            product_type: req.body.product_type === 'group' ? 'group' : 'single',
+        };
+
+        if (payload.call_for_price === 'active') {
+            payload.price = payload.price || '0';
+            payload.price_with_off = null;
+        }
+
+        const products = await db.Product.create(payload);
 
         await new Promise(resolve => setTimeout(resolve, 2000));
         const images = await saveImages(req.body.images, ' products');
@@ -171,7 +181,7 @@ export const create = async (req, res) => {
 }
 
 // ! show product by slug
-export const show = async (req, res) => {
+const show = async (req, res) => {
     try {
         const product = await db.Product.findOne({
             where: { slug: req.params.slug }, 
@@ -242,7 +252,7 @@ export const show = async (req, res) => {
 }
 
 //! delete a product
-export const destroy = async(req,res)=>{
+const destroy = async(req,res)=>{
     try{
         const {slug} = req.params
         const product = await db.Product.findOne({
@@ -281,7 +291,7 @@ export const destroy = async(req,res)=>{
 }
 
 //! edit a product
-export const update = async(req,res)=>{
+const update = async(req,res)=>{
     const {slug} = req.params
     const product = await db.Product.findOne({
         where: {slug},
@@ -291,7 +301,7 @@ export const update = async(req,res)=>{
         return res.status(404).json({message: 'محصولی یافت نشد'});
     }
 
-    if (req.body.images.length > 0) {
+    if (req.body.images?.length > 0) {
         await new Promise(resolve => setTimeout(resolve, 2000));
         const images = await saveImages(req.body.images, ' products');
 
@@ -304,15 +314,32 @@ export const update = async(req,res)=>{
         }
     }
 
+    const payload = {
+        ...req.body,
+        call_for_price: req.body.call_for_price === 'active' ? 'active' : 'inactive',
+        product_type: req.body.product_type === 'group' ? 'group' : 'single',
+    };
 
-    product.update(req.body)
+    if (payload.call_for_price === 'active') {
+        payload.price = payload.price || '0';
+        payload.price_with_off = null;
+    } else {
+        const nextPrice = Number(payload.price);
+        if (!nextPrice || nextPrice <= 0) {
+            return res.status(400).json({
+                message: 'برای غیرفعال بودن تماس برای قیمت، قیمت اصلی الزامی است',
+            });
+        }
+    }
+
+    await product.update(payload)
 
     return res.status(200).json({message: 'محصول با موفقیت ویرایش  شد'})
 
 }
 
 //! delete a image
-export const destroyImage = async(req,res)=>{
+const destroyImage = async(req,res)=>{
     const {id} = req.params
     try{
         const image = await db.ProductImage.findOne({
@@ -345,7 +372,7 @@ export const destroyImage = async(req,res)=>{
 }
 
 // ! get all offers
-export const getOffers = async(req,res) =>{
+const getOffers = async(req,res) =>{
     try{
         const now = new Date();
         const persianNow = moment(now).format('jYYYY-jMM-jDD HH:mm:ss');
@@ -390,7 +417,7 @@ export const getOffers = async(req,res) =>{
 }
 
 //! create offers
-export const createOffer = async(req,res)=>{
+const createOffer = async(req,res)=>{
     try {
         const {products,expired_at}= req.body;
         const now = new Date();
@@ -416,7 +443,7 @@ export const createOffer = async(req,res)=>{
 }
 
 //! delete offers
-export const destroyOffer = async(req,res)=>{
+const destroyOffer = async(req,res)=>{
     try {
         const {id}= req.params;
          await db.SuggestionList.destroy({where:{suggestion_id:id}})
@@ -432,3 +459,187 @@ export const destroyOffer = async(req,res)=>{
     }
 
 }
+
+//! update product fields inline (price / amount / call_for_price)
+const updatePrice = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { price, price_with_off, amount, call_for_price, cooperation_price } = req.body;
+
+        const product = await db.Product.findByPk(id);
+        if (!product) {
+            return res.status(404).json({ message: 'محصولی یافت نشد' });
+        }
+
+        const updates = {};
+
+        if (amount !== undefined) {
+            const numericAmount = Number(amount);
+            if (Number.isNaN(numericAmount) || numericAmount < 0) {
+                return res.status(400).json({ message: 'موجودی نامعتبر است' });
+            }
+            updates.amount = String(Math.round(numericAmount));
+        }
+
+        if (call_for_price !== undefined) {
+            if (!['active', 'inactive'].includes(call_for_price)) {
+                return res.status(400).json({ message: 'مقدار تماس برای قیمت نامعتبر است' });
+            }
+            updates.call_for_price = call_for_price;
+            if (call_for_price === 'active') {
+                updates.price_with_off = null;
+                if (!product.price) updates.price = '0';
+            }
+            if (call_for_price === 'inactive') {
+                const nextPrice = price !== undefined && price !== null && price !== ''
+                    ? Number(price)
+                    : Number(product.price);
+                if (!nextPrice || nextPrice <= 0) {
+                    return res.status(400).json({
+                        message: 'برای غیرفعال کردن تماس برای قیمت، قیمت اصلی الزامی است',
+                    });
+                }
+                updates.price = String(Math.round(nextPrice));
+            }
+        }
+
+        if (price !== undefined && price !== null && price !== '') {
+            const numericPrice = Number(price);
+            if (Number.isNaN(numericPrice) || numericPrice < 0) {
+                return res.status(400).json({ message: 'قیمت نامعتبر است' });
+            }
+            updates.price = String(Math.round(numericPrice));
+        }
+
+        if (price_with_off !== undefined) {
+            if (price_with_off === null || price_with_off === '') {
+                updates.price_with_off = null;
+            } else {
+                const numericOff = Number(price_with_off);
+                if (Number.isNaN(numericOff) || numericOff < 0) {
+                    return res.status(400).json({ message: 'قیمت تخفیف‌دار نامعتبر است' });
+                }
+                updates.price_with_off = String(Math.round(numericOff));
+            }
+        }
+
+        if (cooperation_price !== undefined) {
+            if (cooperation_price === null || cooperation_price === '') {
+                updates.cooperation_price = null;
+            } else {
+                const numericCoop = Number(cooperation_price);
+                if (Number.isNaN(numericCoop) || numericCoop < 0) {
+                    return res.status(400).json({ message: 'قیمت همکاری نامعتبر است' });
+                }
+                updates.cooperation_price = String(Math.round(numericCoop));
+            }
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ message: 'مقداری برای به‌روزرسانی ارسال نشده است' });
+        }
+
+        await product.update(updates);
+
+        return res.status(200).json({
+            message: 'محصول با موفقیت به‌روزرسانی شد',
+            product: {
+                id: product.id,
+                price: updates.price ?? product.price,
+                price_with_off: updates.price_with_off !== undefined
+                    ? updates.price_with_off
+                    : product.price_with_off,
+                cooperation_price: updates.cooperation_price !== undefined
+                    ? updates.cooperation_price
+                    : product.cooperation_price,
+                amount: updates.amount ?? product.amount,
+                call_for_price: updates.call_for_price ?? product.call_for_price,
+            },
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            message: 'خطا در به‌روزرسانی محصول',
+            error: error.message,
+        });
+    }
+};
+
+//! bulk update product prices
+const bulkUpdatePrice = async (req, res) => {
+    try {
+        const { ids, mode, value, updateDiscount = true } = req.body;
+
+        if (!Array.isArray(ids) || ids.length === 0) {
+            return res.status(400).json({ message: 'حداقل یک محصول را انتخاب کنید' });
+        }
+
+        if (!['set', 'percent', 'amount'].includes(mode)) {
+            return res.status(400).json({ message: 'نوع تغییر قیمت نامعتبر است' });
+        }
+
+        const numericValue = Number(value);
+        if (Number.isNaN(numericValue)) {
+            return res.status(400).json({ message: 'مقدار قیمت نامعتبر است' });
+        }
+
+        if (mode === 'set' && numericValue < 0) {
+            return res.status(400).json({ message: 'قیمت نمی‌تواند منفی باشد' });
+        }
+
+        const products = await db.Product.findAll({
+            where: { id: { [Op.in]: ids } },
+        });
+
+        if (!products.length) {
+            return res.status(404).json({ message: 'محصولی یافت نشد' });
+        }
+
+        for (const product of products) {
+            const currentPrice = Number(product.price) || 0;
+            let newPrice;
+
+            if (mode === 'set') {
+                newPrice = numericValue;
+            } else if (mode === 'percent') {
+                newPrice = Math.round(currentPrice * (1 + numericValue / 100));
+            } else {
+                newPrice = Math.round(currentPrice + numericValue);
+            }
+
+            newPrice = Math.max(0, newPrice);
+            const updates = { price: String(newPrice) };
+
+            if (updateDiscount && product.price_with_off) {
+                const currentOff = Number(product.price_with_off);
+                if (currentOff > 0 && currentPrice > 0) {
+                    let newOff;
+                    if (mode === 'set') {
+                        const ratio = currentOff / currentPrice;
+                        newOff = Math.round(newPrice * ratio);
+                    } else if (mode === 'percent') {
+                        newOff = Math.round(currentOff * (1 + numericValue / 100));
+                    } else {
+                        newOff = Math.round(currentOff + numericValue);
+                    }
+                    updates.price_with_off = String(Math.max(0, newOff));
+                }
+            }
+
+            await product.update(updates);
+        }
+
+        return res.status(200).json({
+            message: `قیمت ${products.length} محصول با موفقیت به‌روزرسانی شد`,
+            updatedCount: products.length,
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            message: 'خطا در به‌روزرسانی دسته‌ای قیمت‌ها',
+            error: error.message,
+        });
+    }
+};
+
+module.exports = { index, create, show, destroy, update, destroyImage, getOffers, createOffer, destroyOffer, bulkUpdatePrice, updatePrice };

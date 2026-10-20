@@ -34,4 +34,4 @@ const City = (sequelize, DataTypes) => {
     return City;
 }
 
-export default City
+module.exports = City

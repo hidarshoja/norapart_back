@@ -1,6 +1,5 @@
-import db from "../models/index.js";
-
-export const index = async(req, res) => {
+const db = require('../models/index');
+const index = async(req, res) => {
     const {page=1 , limit=10} = req.query;
     const offset = (page - 1) * limit;
     try{
@@ -22,7 +21,7 @@ export const index = async(req, res) => {
     }
 }
 
-export const create = async(req, res) => {
+const create = async(req, res) => {
     const {username,body,blog_id} = req.body
     try {
         const blog = await db.BlogComment.create({
@@ -38,7 +37,7 @@ export const create = async(req, res) => {
 
 }
 
-export const update = async(req, res) => {
+const update = async(req, res) => {
     try{
         const {comment_id} = req.params;
         const comment = await db.BlogComment.findOne({
@@ -62,7 +61,7 @@ export const update = async(req, res) => {
     }
 }
 
-export const destroy = async(req, res) => {
+const destroy = async(req, res) => {
     try{
         const {comment_id} = req.params;
         const comment = await db.BlogComment.findOne({
@@ -84,7 +83,7 @@ export const destroy = async(req, res) => {
     }
 }
 
-export const reply = async(req, res) => {
+const reply = async(req, res) => {
     try{
         const comment = await db.BlogComment.findOne({
             where:{
@@ -104,3 +103,5 @@ export const reply = async(req, res) => {
         return res.status(500).json({error: e});
     }
 }
+
+module.exports = { index, create, update, destroy, reply };

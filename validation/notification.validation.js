@@ -1,9 +1,8 @@
-import {body} from "express-validator";
-
+const { body } = require('express-validator');
 //! Define the allowed fields
 const allowedFields = ["title", "description",  "expired_at"];
 
-export const addNotificationValidation = [
+const addNotificationValidation = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -35,7 +34,7 @@ export const addNotificationValidation = [
         .isString().withMessage("تاریخ انقضا باید از نوع رشته باشد"),
 ];
 
-export const updateNotificationValidate = [
+const updateNotificationValidate = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -70,3 +69,5 @@ export const updateNotificationValidate = [
         .isString().withMessage("تاریخ انقضا باید از نوع رشته باشد"),
 
 ];
+
+module.exports = { addNotificationValidation, updateNotificationValidate };

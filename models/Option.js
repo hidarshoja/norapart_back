@@ -26,4 +26,4 @@ const Option = (sequelize, DataTypes) => {
     return Option;
 }
 
-export default Option
+module.exports = Option

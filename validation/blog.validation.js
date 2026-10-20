@@ -1,9 +1,8 @@
-import {body} from "express-validator";
-
+const { body } = require('express-validator');
 //! Define the allowed fields
 const allowedFields = ["name", "body",  "category","image_url"];
 
-export const addBlogValidation = [
+const addBlogValidation = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -41,7 +40,7 @@ export const addBlogValidation = [
         .isString().withMessage("دسته بندی باید از نوع رشته باشد"),
 ];
 
-export const updateBlogValidation = [
+const updateBlogValidation = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -81,3 +80,5 @@ export const updateBlogValidation = [
         .notEmpty().withMessage("دسته بندی نمی‌تواند خالی باشد")
         .isString().withMessage("دسته بندی باید از نوع رشته باشد"),
 ];
+
+module.exports = { addBlogValidation, updateBlogValidation };

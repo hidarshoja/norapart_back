@@ -26,4 +26,4 @@ const Category = (sequelize, DataTypes) => {
     return Category;
 }
 
-export default Category
+module.exports = Category

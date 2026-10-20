@@ -1,6 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-
+const fs = require('fs');
+const path = require('path');
 async function saveImages(base64Images, productName) {
     const imagePromises = [];
 
@@ -48,4 +47,4 @@ async function saveImages(base64Images, productName) {
     return savedImagePaths;
 }
 
-export default saveImages;
+module.exports = saveImages;

@@ -1,4 +1,4 @@
-export const EMAIL_TEMPLATE = `
+const EMAIL_TEMPLATE = `
 <!DOCTYPE html>
 <html lang="en" dir="rtl">
 <head>
@@ -27,3 +27,5 @@ export const EMAIL_TEMPLATE = `
 </body>
 </html>
 `;
+
+module.exports = { EMAIL_TEMPLATE };

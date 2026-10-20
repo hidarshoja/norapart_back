@@ -1,7 +1,6 @@
-import jwt from "jsonwebtoken";
-import db from "../models/index.js";
-
-export const protectRoute = async (req, res, next) => {
+const jwt = require('jsonwebtoken');
+const db = require('../models/index');
+const protectRoute = async (req, res, next) => {
 	try {
 		//const accessToken = req.cookies.accessToken;
 
@@ -39,10 +38,12 @@ export const protectRoute = async (req, res, next) => {
 	}
 };
 
-export const adminRoute = (req, res, next) => {
+const adminRoute = (req, res, next) => {
 	if (req.user && req.user.role === "admin") {
 		next();
 	} else {
 		return res.status(403).json({ message: "سطح دسترسی شما تعریف نشده است" });
 	}
 };
+
+module.exports = { protectRoute, adminRoute };

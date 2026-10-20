@@ -1,14 +1,6 @@
-import express from 'express'
-import {
-    createViews,
-    getAllOptions,
-    getDailyIpCounts,
-    getIncome,
-    updateOptions,
-    getByKey
-} from '../controllers/setting.controller.js'
-import {adminRoute, protectRoute} from "../middlewares/auth.middleware.js";
-
+const express = require('express');
+const { createViews, getAllOptions, getDailyIpCounts, getIncome, updateOptions, getByKey } = require('../controllers/setting.controller');
+const { adminRoute, protectRoute } = require('../middlewares/auth.middleware');
 const router = express.Router()
 
 router.get('/views/statistic',protectRoute,adminRoute,getDailyIpCounts)
@@ -20,4 +12,4 @@ router.post('/views',createViews)
 
 router.patch('/about-us/update',updateOptions)
 
-export  default  router
+module.exports = router

@@ -1,8 +1,8 @@
-import express from 'express';
-import {adminRoute, protectRoute} from "../middlewares/auth.middleware.js";
-import {index, show,changePassword, changeProfile, changeRole, changeStatus} from "../controllers/user.controllers.js";
-import {changePasswordValidation, updateUserValidation} from "../validation/user.validation.js";
-import {handleValidationErrors} from "../middlewares/validate.middleware.js";
+const express = require('express');
+const { adminRoute, protectRoute } = require('../middlewares/auth.middleware');
+const { index, show,changePassword, changeProfile, changeRole, changeStatus } = require('../controllers/user.controllers');
+const { changePasswordValidation, updateUserValidation } = require('../validation/user.validation');
+const { handleValidationErrors } = require('../middlewares/validate.middleware');
 const router = express.Router();
 
 router.get('/', protectRoute,adminRoute,index)
@@ -13,4 +13,4 @@ router.patch('/:user_id/change-password', protectRoute,changePasswordValidation,
 router.patch('/:user_id/change-profile', protectRoute,updateUserValidation,handleValidationErrors,changeProfile)
 router.patch('/:user_id/change-role', protectRoute,adminRoute,changeRole)
 
-export default router;
+module.exports = router;

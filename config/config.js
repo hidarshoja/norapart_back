@@ -21,8 +21,7 @@
 //     "dialect": "mysql"
 //   }
 // }
-import dotenv from 'dotenv';
-
+const dotenv = require('dotenv');
 dotenv.config();
 
 const config = {
@@ -31,10 +30,11 @@ const config = {
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     host: process.env.DB_HOST,
+    port: process.env.DB_PORT,
     dialect: process.env.DB_DIALECT,
     timezone: process.env.DB_TIME_ZONE,
     logging: false,
   },
 };
 
-export default config;
+module.exports = config;

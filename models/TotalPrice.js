@@ -26,4 +26,4 @@ const TotalPrice = (sequelize, DataTypes) => {
     return TotalPrice;
 }
 
-export default TotalPrice
+module.exports = TotalPrice

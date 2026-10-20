@@ -1,6 +1,5 @@
-import { body, query } from "express-validator";
-
-export const createOrdersValidation = [
+const { body, query } = require('express-validator');
+const createOrdersValidation = [
     body("formData.province_id")
         .trim()
         .notEmpty()
@@ -26,10 +25,12 @@ export const createOrdersValidation = [
 
 ];
 
-export const refUpdateOrderValidation = [
+const refUpdateOrderValidation = [
     body("ref_code")
         .trim()
         .notEmpty()
         .withMessage('کد رهگیری را وارد کنید')
         .matches(/^[0-9]+$/).withMessage("کد رهگیری باید فقط شامل اعداد باشد"),
 ]
+
+module.exports = { createOrdersValidation, refUpdateOrderValidation };

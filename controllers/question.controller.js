@@ -1,6 +1,5 @@
-import db from "../models/index.js";
-
-export const index = async(req, res) => {
+const db = require('../models/index');
+const index = async(req, res) => {
     try{
         const questions = await db.Question.findAll()
 
@@ -11,7 +10,7 @@ export const index = async(req, res) => {
     }
 }
 
-export const create = async(req, res) => {
+const create = async(req, res) => {
     try {
         const {name, description} = req.body;
         const question = await db.Question.create({
@@ -26,7 +25,7 @@ export const create = async(req, res) => {
 
 }
 
-export const update = async(req, res) => {
+const update = async(req, res) => {
     try{
         const {question_id} = req.params;
         const question = await db.Question.findOne({
@@ -48,7 +47,7 @@ export const update = async(req, res) => {
     }
 }
 
-export const destroy = async(req, res) => {
+const destroy = async(req, res) => {
     try{
         const {question_id} = req.params;
         const question = await db.Question.findOne({
@@ -69,3 +68,5 @@ export const destroy = async(req, res) => {
         return res.status(500).json({error: e});
     }
 }
+
+module.exports = { index, create, update, destroy };

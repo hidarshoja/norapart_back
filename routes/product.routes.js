@@ -1,19 +1,8 @@
-import express from 'express'
-import {
-    index,
-    create,
-    show,
-    destroy,
-    update,
-    destroyImage,
-    createOffer,
-    destroyOffer,
-    getOffers
-} from '../controllers/product.controller.js'
-import { adminRoute, protectRoute } from '../middlewares/auth.middleware.js'
-import {createProductValidation, offerValidation, updateProductValidation} from '../validation/product.validation.js'
-import { handleValidationErrors } from '../middlewares/validate.middleware.js'
-
+const express = require('express');
+const { index, create, show, destroy, update, destroyImage, createOffer, destroyOffer, getOffers, bulkUpdatePrice, updatePrice } = require('../controllers/product.controller');
+const { adminRoute, protectRoute } = require('../middlewares/auth.middleware');
+const { createProductValidation, offerValidation, updateProductValidation, bulkPriceValidation } = require('../validation/product.validation');
+const { handleValidationErrors } = require('../middlewares/validate.middleware');
 const router = express.Router()
 
 router.get('/',index)
@@ -32,6 +21,17 @@ router.post(
 
 router.post('/offers',protectRoute,adminRoute,offerValidation,handleValidationErrors,createOffer)
 
+router.patch(
+    '/bulk-price',
+    protectRoute,
+    adminRoute,
+    bulkPriceValidation,
+    handleValidationErrors,
+    bulkUpdatePrice
+)
+
+router.patch('/price/:id', protectRoute, adminRoute, updatePrice)
+
 router.delete('/:slug', protectRoute,adminRoute, destroy)
 router.delete('/image/delete/:id/', protectRoute,adminRoute, destroyImage)
 router.delete('/offers/delete/:id/', protectRoute,adminRoute, destroyOffer)
@@ -39,4 +39,4 @@ router.delete('/offers/delete/:id/', protectRoute,adminRoute, destroyOffer)
 router.patch('/:slug', protectRoute,adminRoute, updateProductValidation,handleValidationErrors,update)
 
 
-export default router
+module.exports = router

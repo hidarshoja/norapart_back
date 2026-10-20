@@ -1,6 +1,5 @@
-import db from "../models/index.js";
-
-export const index = async(req, res) => {
+const db = require('../models/index');
+const index = async(req, res) => {
     const {page=1 , limit=10} = req.query;
     const offset = (page - 1) * limit;
     try{
@@ -34,7 +33,7 @@ export const index = async(req, res) => {
     }
 }
 
-export const show = async(req,res)=> {
+const show = async(req,res)=> {
     const{user_id} = req.params;
     if (!user_id) {
         return res.status(400).json({ error: "لطفا آیدی کاربر را ارسال کنید" });
@@ -67,7 +66,7 @@ export const show = async(req,res)=> {
     }
 }
 
-export const create = async(req, res) => {
+const create = async(req, res) => {
     console.log(req.body)
     try {
         const comments = await db.ProductComment.create(req.body)
@@ -80,7 +79,7 @@ export const create = async(req, res) => {
 
 }
 
-export const update = async(req, res) => {
+const update = async(req, res) => {
     try{
         const {comment_id} = req.params;
         const comment = await db.ProductComment.findByPk(comment_id)
@@ -98,7 +97,7 @@ export const update = async(req, res) => {
     }
 }
 
-export const destroy = async(req, res) => {
+const destroy = async(req, res) => {
     try{
         const {comment_id} = req.params;
         const comment = await db.ProductComment.findByPk(comment_id)
@@ -115,3 +114,5 @@ export const destroy = async(req, res) => {
         return res.status(500).json({error: e});
     }
 }
+
+module.exports = { index, show, create, update, destroy };

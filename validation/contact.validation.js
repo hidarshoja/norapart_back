@@ -1,10 +1,8 @@
-import {body} from "express-validator";
-
+const { body } = require('express-validator');
 //! Define the allowed fields
 const allowedFields = ["name", "body",  "email"];
 const allowedFieldsReply = ["reply"];
-
-export const addContactValidation = [
+const addContactValidation = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -35,7 +33,7 @@ export const addContactValidation = [
         .isEmail().withMessage("لطفا فرمت ایمیل را به درستی وارد کنید"),
 ];
 
-export const replyContactValidation = [
+const replyContactValidation = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -55,6 +53,6 @@ export const replyContactValidation = [
         .trim()
         .notEmpty().withMessage("جواب نمی‌تواند خالی باشد")
         .isString().withMessage("جواب باید از نوع رشته باشد"),
-
-
 ];
+
+module.exports = { addContactValidation, replyContactValidation };

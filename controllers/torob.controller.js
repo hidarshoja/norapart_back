@@ -1,6 +1,5 @@
-import db from "../models/index.js";
-
-export const index = async (req, res) => {
+const db = require('../models/index');
+const index = async (req, res) => {
     const { page = 1, limit = 100, page_unique, page_url } = req.body;
     const offset = (page - 1) * limit;
     let productCondition = null;
@@ -91,13 +90,14 @@ export const index = async (req, res) => {
 
     res.status(200).json({
         count: products.length,
+        
         max_pages: Math.ceil(products.length / limit),
         products: newProducts,
     });
 };
 
 
-export const show = async(req, res) => {
+const show = async(req, res) => {
     const { slug } = req.params;
     const product = await db.Product.findOne({ 
         where: { slug } ,
@@ -127,3 +127,5 @@ export const show = async(req, res) => {
         page_url: `${process.env.BACKEND_URL}` + `/api/v1/torob/product/${product.slug}`,
     });
 };
+
+module.exports = { index, show };

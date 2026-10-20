@@ -1,10 +1,9 @@
-import db from "../models/index.js";
-import saveImageCategory from "../libs/category.upload.js";
-import path from "path";
-import fs from 'fs'
-
+const db = require('../models/index');
+const saveImageCategory = require('../libs/category.upload');
+const path = require('path');
+const fs = require('fs');
 // ! show all categories
-export const index = async (req, res) => {
+const index = async (req, res) => {
     try {
         const categories = await db.Category.findAll();
         res.status(200).json(categories);
@@ -15,7 +14,7 @@ export const index = async (req, res) => {
 }
 
 // ! show a category buy id
-export const show = async(req,res) => {
+const show = async(req,res) => {
   const {id} = req.params
     try{
       const category = await db.Category.findByPk(id)
@@ -30,7 +29,7 @@ export const show = async(req,res) => {
 }
 
 // ! create a category
-export const create = async (req, res) => {
+const create = async (req, res) => {
     try {
         const image_url = await saveImageCategory(req.body.image_url, req.body.name, 'categories');
 
@@ -48,7 +47,7 @@ export const create = async (req, res) => {
 }
 
 // delete a product
-export const destroy = async(req,res)=>{
+const destroy = async(req,res)=>{
     try{
         const {id} = req.params
         const category = await db.Category.findOne({
@@ -86,7 +85,7 @@ export const destroy = async(req,res)=>{
 }
 
 // edit a product
-export const update = async(req,res)=>{
+const update = async(req,res)=>{
     const {id} = req.params
     const category = await db.Category.findOne({
         where: {id},
@@ -129,3 +128,5 @@ export const update = async(req,res)=>{
 
     return  res.status(200).json(imagePath)
 }
+
+module.exports = { index, show, create, destroy, update };

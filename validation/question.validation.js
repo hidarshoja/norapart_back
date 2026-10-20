@@ -1,7 +1,7 @@
-import {body} from "express-validator";
+const { body } = require('express-validator');
 const allowedFields = ["name", "description"];
 
-export const questionVaalidtion = [
+const questionVaalidtion = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -32,7 +32,7 @@ export const questionVaalidtion = [
 ];
 
 
-export const questionVaalidtionUpdate = [
+const questionVaalidtionUpdate = [
     (req, res, next) => {
         // Check for unknown fields
         const unknownFields = Object.keys(req.body).filter(
@@ -63,3 +63,5 @@ export const questionVaalidtionUpdate = [
         .isString()
         .withMessage("موضوع سوال به صورت فارسی است"),
 ];
+
+module.exports = { questionVaalidtion, questionVaalidtionUpdate };

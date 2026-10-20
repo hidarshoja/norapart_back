@@ -34,4 +34,4 @@ const Contact = (sequelize, DataTypes) => {
     return Contact;
 }
 
-export default Contact
+module.exports = Contact

@@ -1,6 +1,6 @@
-import db from "../models/index.js";
-import {sendEmail} from '../libs/mails.js'
-export const index = async(req, res) => {
+const db = require('../models/index');
+const { sendEmail } = require('../libs/mails');
+const index = async(req, res) => {
     const {page=1 , limit=10} = req.query;
     const offset = (page - 1) * limit;
     try{
@@ -23,7 +23,7 @@ export const index = async(req, res) => {
     }
 }
 
-export const create = async(req, res) => {
+const create = async(req, res) => {
     try {
         const contacts = await db.Contact.create(req.body)
 
@@ -35,7 +35,7 @@ export const create = async(req, res) => {
 
 }
 
-export const update = async(req, res) => {
+const update = async(req, res) => {
     try{
         const {contact_id} = req.params;
         const contact = await db.Contact.findByPk(contact_id)
@@ -54,3 +54,4 @@ export const update = async(req, res) => {
     }
 }
 
+module.exports = { index, create, update };

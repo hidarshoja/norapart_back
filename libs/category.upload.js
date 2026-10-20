@@ -1,8 +1,5 @@
-import fs from 'fs';
-import path from 'path';
-
-
-
+const fs = require('fs');
+const path = require('path');
 async function saveImageCategory(base64Image, productName,folderName) {
 
 
@@ -39,4 +36,4 @@ async function saveImageCategory(base64Image, productName,folderName) {
     }
 }
 
-export default saveImageCategory;
+module.exports = saveImageCategory;
