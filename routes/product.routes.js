@@ -6,9 +6,11 @@ const { handleValidationErrors } = require('../middlewares/validate.middleware')
 const router = express.Router()
 
 router.get('/',index)
+router.get('/admin', protectRoute, adminRoute, index)
 router.get('/offers',getOffers)
 
 router.get('/show/:slug',show)
+router.get('/admin/show/:slug', protectRoute, adminRoute, show)
 
 router.post(
     '/',

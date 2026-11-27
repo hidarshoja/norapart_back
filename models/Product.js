@@ -14,13 +14,23 @@ const Product = (sequelize, DataTypes) => {
         slug: {
             type: DataTypes.STRING,
             allowNull: false,
+            unique: 'products_slug_unique',
+        },
+        seo: { type: DataTypes.JSON, allowNull: true },
+        seo_title: {
+            type: DataTypes.STRING(120),
+            allowNull: true,
+        },
+        seo_description: {
+            type: DataTypes.STRING(320),
+            allowNull: true,
         },
         price: {
             type: DataTypes.STRING,
             allowNull: false,
         },
         description: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: false,
         },
         price_with_off: {

@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "test": "node --test"
+    "test": "node --test",
+    "migrate:product-seo": "node scripts/add-product-seo.js",
+    "verify:product-seo": "node scripts/verify-product-seo.js"
   },
   "keywords": [],
   "author": "devmilad",

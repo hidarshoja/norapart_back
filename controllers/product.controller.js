@@ -1,5 +1,6 @@
 const db = require('../models/index');
-const { generateSlug } = require('../libs/slug');
+const { normalizeSeo, chooseSlug, reserveSlug } = require('../services/product-write');
+const { buildSeo } = require('../services/product-seo');
 const saveImages = require('../libs/product.upload');
 const fs = require('fs');
 const { Sequelize, Op } = require('sequelize');
@@ -13,13 +14,16 @@ const index = async (req, res) => {
 
         // Base query options
         const queryOptions = {
+            where: req.user?.role === 'admin' ? {} : { statuse: 'active' },
+            attributes: req.user?.role === 'admin' ? undefined : { exclude: ['cooperation_price'] },
             order: [['createdAt', 'DESC']],
             include: [
                 {
                     model: db.Category,
                     as: 'categories',
                     attributes: ['id', 'name'],
-                    where: categoryId !=='0' && categoryId ? { id: categoryId } : undefined, // Filter by category if provided
+                    where: { ...(req.user?.role === 'admin' ? {} : { statuse: 'active' }), ...(categoryId !== '0' && categoryId ? { id: categoryId } : {}) },
+                    required: true,
                 },
                 {
                     model: db.ProductImage,
@@ -72,6 +76,8 @@ const index = async (req, res) => {
         // Handling different modes (buy, suggestion, offer)
         if (mode === 'buy') {
             const products = await db.Product.findAll({
+                where: { statuse: 'active' },
+                attributes: { exclude: ['cooperation_price'] },
                 order: [['buy_count', 'DESC']],
                 limit: 4,
                 include: [
@@ -85,7 +91,9 @@ const index = async (req, res) => {
             return res.json(products);
         } else if (mode === 'suggestion') {
             const products = await db.Product.findAll({
+                attributes: { exclude: ['cooperation_price'] },
                 where: {
+                    statuse: 'active',
                     suggestion: 'active',
                     amount: {
                         [Op.gt]: 0,
@@ -110,6 +118,7 @@ const index = async (req, res) => {
         } else if (mode === 'offer') {
             const products = await db.Product.findAll({
                 where: {
+                    statuse: 'active',
                     price_with_off: {
                         [Op.ne]: null,
                     },
@@ -146,60 +155,50 @@ const index = async (req, res) => {
 
 const create = async (req, res) => {
     try {
-        
-        let slug = await generateSlug(req.body.name);
-        const payload = {
-            ...req.body,
-            slug,
-            call_for_price: req.body.call_for_price === 'active' ? 'active' : 'inactive',
-            product_type: req.body.product_type === 'group' ? 'group' : 'single',
-        };
-
-        if (payload.call_for_price === 'active') {
-            payload.price = payload.price || '0';
-            payload.price_with_off = null;
-        }
-
-        const products = await db.Product.create(payload);
-
-        await new Promise(resolve => setTimeout(resolve, 2000));
         const images = await saveImages(req.body.images, ' products');
-        
-
-        for (const image of images) {
-            await db.ProductImage.create({
-            product_id: products?.id,
-            image_url: image,
+        const products = await db.sequelize.transaction(async transaction => {
+            const slug = await chooseSlug(db, req.body.name, req.body.slug, undefined, transaction);
+            const payload = { ...req.body, ...normalizeSeo(req.body), slug,
+                call_for_price: req.body.call_for_price === 'active' ? 'active' : 'inactive',
+                product_type: req.body.product_type === 'group' ? 'group' : 'single' };
+            if (payload.call_for_price === 'active') { payload.price = payload.price || '0'; payload.price_with_off = null; }
+            const product = await db.Product.create(payload, { transaction });
+            await reserveSlug(db, slug, product.id, transaction);
+            await db.ProductImage.bulkCreate(images.map((image, index) => ({ product_id: product.id, image_url: image, alt_text: req.body.image_alts?.[index] || null })), { transaction });
+            return product;
         });
-        }
-
-        res.status(201).json({ message: "محصول با موفقیت ایجاد شد",products })
+        return res.status(201).json({ message: 'محصول با موفقیت ایجاد شد', products });
     } catch (error) {
-        console.log(error)
-        res.status(400).json(error)
+        console.error('Product creation failed:', error);
+        return res.status(error.status || (error.name === 'SequelizeUniqueConstraintError' ? 409 : 500)).json({ message: error.status === 409 || error.name === 'SequelizeUniqueConstraintError' ? 'نامک تکراری است؛ نامک دیگری انتخاب کنید' : 'ذخیره محصول انجام نشد' });
     }
-}
+};
 
 // ! show product by slug
 const show = async (req, res) => {
     try {
         const product = await db.Product.findOne({
-            where: { slug: req.params.slug }, 
+            where: { slug: req.params.slug, ...(req.user?.role === 'admin' ? {} : { statuse: 'active' }) },
+            attributes: req.user?.role === 'admin' ? undefined : { exclude: ['cooperation_price'] },
             include: [
                 {
                   model: db.Category,
                   as: 'categories', 
-                  attributes: ['id', 'name']
+                  attributes: ['id', 'name'],
+                  ...(req.user?.role === 'admin' ? {} : { where: { statuse: 'active' }, required: true }),
                 },
                 {
                   model: db.ProductImage,
                   as: 'images', 
-                  attributes: ['id', 'image_url'], 
+                  attributes: ['id', 'image_url', 'alt_text'],
+                  separate: true, order: [['id', 'ASC']],
+                  ...(req.user?.role === 'admin' ? {} : { where: { statuse: 'active' } }),
                 },
                 {
                     model: db.ProductComment,
                     as: 'comments',
                     attributes: ['body','rate','status','createdAt'],
+                    where: { status: 'published' }, required: false,
                     include:[{
                         model:db.User,
                         as:'user',
@@ -209,8 +208,14 @@ const show = async (req, res) => {
               ],
         });
 
+        if (!product) {
+            const history = await db.ProductSlug.findByPk(req.params.slug);
+            const current = history && await db.Product.findByPk(history.product_id, { attributes: ['slug', 'statuse'] });
+            if (current?.statuse === 'active' && current.slug !== req.params.slug) return res.redirect(301, `/api/product/show/${encodeURIComponent(current.slug)}`);
+            return res.status(404).json({ message: 'محصول یافت نشد' });
+        }
         const data = await db.ProductComment.findAll({
-            where: { product_id:product.id }, // Filter by product_id
+            where: { product_id:product.id, status: 'published' }, // Filter by product_id
             attributes: [
                 [Sequelize.fn("AVG", Sequelize.col("rate")), "average"], // Calculate average rating
                 [Sequelize.fn("COUNT", Sequelize.col("id")), "totalCount"], // Total count of reviews
@@ -238,16 +243,23 @@ const show = async (req, res) => {
 
         // Prepare final review object
         const reviews = {
-            average: parseFloat(average.toFixed(1)), // Rounded average rating to 1 decimal
+            average: totalCount ? parseFloat(average.toFixed(1)) : 0, // Rounded average rating to 1 decimal
             totalCount: parseInt(totalCount), // Total count of reviews
             counts,
         };
 
         
-        return res.status(200).json({reviews,product});
+        const plain = product.get({ plain: true });
+        let pageSeo;
+        if (req.user?.role !== 'admin') {
+            try { pageSeo = buildSeo(plain); }
+            catch (error) { if (process.env.NODE_ENV === 'production') throw error; }
+        }
+        res.set('Cache-Control', 'no-store');
+        return res.status(200).json({ reviews, product, pageSeo });
     } catch (error) {
         console.log(error)
-        res.status(400).json(error)
+        res.status(500).json({ message: 'دریافت محصول انجام نشد' })
     }
 }
 
@@ -291,52 +303,37 @@ const destroy = async(req,res)=>{
 }
 
 //! edit a product
-const update = async(req,res)=>{
-    const {slug} = req.params
-    const product = await db.Product.findOne({
-        where: {slug},
-    })
-
-    if (!product){
-        return res.status(404).json({message: 'محصولی یافت نشد'});
+const update = async (req, res) => {
+    try {
+        const newImages = req.body.images?.length ? await saveImages(req.body.images, ' products') : [];
+        const saved = await db.sequelize.transaction(async transaction => {
+            const product = await db.Product.findOne({ where: { slug: req.params.slug }, transaction, lock: transaction.LOCK.UPDATE });
+            if (!product) { const error = new Error('Not found'); error.status = 404; throw error; }
+            const slug = req.body.slug?.trim() ? await chooseSlug(db, req.body.name || product.name, req.body.slug, product.id, transaction) : product.slug;
+            await reserveSlug(db, product.slug, product.id, transaction);
+            await reserveSlug(db, slug, product.id, transaction);
+            const payload = { ...req.body, ...normalizeSeo(req.body, product.seo || { metaTitle: product.seo_title || '', metaDescription: product.seo_description || '' }), slug,
+                call_for_price: req.body.call_for_price === 'active' ? 'active' : 'inactive',
+                product_type: req.body.product_type === 'group' ? 'group' : 'single' };
+            if (payload.call_for_price === 'active') { payload.price = payload.price || '0'; payload.price_with_off = null; }
+            else if (!Number.isFinite(Number(payload.price)) || Number(payload.price) <= 0) { const error = new Error('Invalid price'); error.status = 400; throw error; }
+            await product.update(payload, { transaction });
+            for (const image of req.body.existing_image_alts || []) {
+                const [changed] = await db.ProductImage.update({ alt_text: image.alt_text }, { where: { id: image.id, product_id: product.id }, transaction });
+                if (!changed && !await db.ProductImage.findOne({ where: { id: image.id, product_id: product.id }, transaction })) {
+                    const error = new Error('Invalid image'); error.status = 400; throw error;
+                }
+            }
+            if (newImages.length) await db.ProductImage.bulkCreate(newImages.map((image, index) => ({ product_id: product.id, image_url: image, alt_text: req.body.image_alts?.[index] || null })), { transaction });
+            return product;
+        });
+        return res.json({ message: 'محصول با موفقیت ویرایش شد', slug: saved.slug });
+    } catch (error) {
+        console.error('Product update failed:', error);
+        const status = error.status || (error.name === 'SequelizeUniqueConstraintError' ? 409 : 500);
+        return res.status(status).json({ message: status === 409 ? 'نامک تکراری است؛ نامک دیگری انتخاب کنید' : status === 404 ? 'محصول یافت نشد' : 'ویرایش محصول انجام نشد' });
     }
-
-    if (req.body.images?.length > 0) {
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        const images = await saveImages(req.body.images, ' products');
-
-
-        for (const image of images) {
-            await db.ProductImage.create({
-                product_id: product?.id,
-                image_url: image,
-            });
-        }
-    }
-
-    const payload = {
-        ...req.body,
-        call_for_price: req.body.call_for_price === 'active' ? 'active' : 'inactive',
-        product_type: req.body.product_type === 'group' ? 'group' : 'single',
-    };
-
-    if (payload.call_for_price === 'active') {
-        payload.price = payload.price || '0';
-        payload.price_with_off = null;
-    } else {
-        const nextPrice = Number(payload.price);
-        if (!nextPrice || nextPrice <= 0) {
-            return res.status(400).json({
-                message: 'برای غیرفعال بودن تماس برای قیمت، قیمت اصلی الزامی است',
-            });
-        }
-    }
-
-    await product.update(payload)
-
-    return res.status(200).json({message: 'محصول با موفقیت ویرایش  شد'})
-
-}
+};
 
 //! delete a image
 const destroyImage = async(req,res)=>{

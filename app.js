@@ -47,6 +47,7 @@ app.use((req, res, next) => {
 });
 
 // ! routes
+app.use(require('./routes/storefront.routes').createStorefrontRouter(db));
 app.get('/', (req, res) => {
     res.send("Welcome to the API");
 });

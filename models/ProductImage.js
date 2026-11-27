@@ -14,6 +14,7 @@ const ProductImage = (sequelize, DataTypes) => {
             },
         },
 
+        alt_text: { type: DataTypes.STRING(500), allowNull: true },
         image_url: {
             type: DataTypes.STRING,
             allowNull: false,

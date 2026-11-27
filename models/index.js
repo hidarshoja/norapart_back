@@ -34,7 +34,7 @@ const sequelize = new Sequelize(
   { host: conf.host, port: conf.port, dialect: conf.dialect, logging: conf.logging, timezone: conf.timezone }
 );
 
-sequelize.sync({ alter: true });
+// Schema upgrades are explicit: npm run migrate:product-seo.
 
 const db = {};
 db.sequelize = sequelize;
@@ -45,6 +45,7 @@ db.User = User(sequelize, DataTypes);
 db.RefreshToken = RefreshToken(sequelize, DataTypes);
 db.Category = Category(sequelize, DataTypes);
 db.Product = Product(sequelize, DataTypes);
+db.ProductSlug = require('./ProductSlug')(sequelize, DataTypes);
 db.ProductImage = ProductImage(sequelize, DataTypes);
 db.Province = Province(sequelize, DataTypes);
 db.City = City(sequelize, DataTypes);

@@ -1,5 +1,14 @@
 const { body, query } = require('express-validator');
+const seoValidation = () => [
+  ...[['seo_title', 120], ['seo_description', 320]].map(([field, max]) =>
+    body(field).optional({ nullable: true }).isString()
+      .withMessage('اطلاعات سئو باید متن باشد').bail().trim()
+      .isLength({ max }).withMessage(`حداکثر ${max} کاراکتر مجاز است`)
+  ),
+];
 const createProductValidation = [
+  ...require('./seo.validation')(),
+  ...seoValidation(),
   body("name")
     .trim()
     .notEmpty()
@@ -89,6 +98,8 @@ const createProductValidation = [
 ];
 
 const updateProductValidation = [
+  ...require('./seo.validation')(),
+  ...seoValidation(),
   body("name")
       .trim()
       .notEmpty()

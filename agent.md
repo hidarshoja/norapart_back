@@ -1,238 +1,429 @@
-# Implement an Emalls Product Feed API in My Existing Node.js Application
+# Implement a Complete Product SEO Management System
 
-Act as a senior Node.js backend engineer. Implement a production-ready product feed API for integrating my existing e-commerce application with Emalls (emalls.ir), following the official Emalls product listing API specification described below.
+Act as a senior full-stack Node.js developer and technical SEO specialist.
 
-## 1. Analyze the Existing Project
+Implement a comprehensive, production-ready SEO management system for product pages in my existing e-commerce application.
 
-Before writing any code:
+First, inspect the existing codebase, frontend framework, backend architecture, database schema, product management forms, routing system, and rendering strategy. Follow the existing project conventions and reuse existing components and services.
 
-- Inspect the existing project structure, architecture, and dependencies.
-- Identify the framework, database, ORM, product models, category models, inventory system, and pricing logic.
-- Identify how product URLs, image URLs, discounts, colors, warranties, and availability are currently managed.
-- Follow the existing coding conventions and architectural patterns.
-- Reuse existing models, services, utilities, and business logic whenever possible.
-- Do not create a separate application or unnecessarily modify the existing database schema.
-- Use JavaScript or TypeScript according to the existing project.
+## 1. Product Management SEO Accordion
 
-## 2. Create the API Endpoint
+Add a new collapsible accordion section named "Search Engine Optimization (SEO)" to both the Add Product and Edit Product pages.
 
-Create a dedicated Emalls product feed endpoint.
+Match the existing UI design system, spacing, typography, dark mode, localization, and responsive behavior.
 
-Suggested route:
+The SEO section must contain the following fields:
 
-`GET /api/emalls/products?page=1&item_per_page=50`
+### General SEO
 
-The official Emalls specification allows GET or POST. Implement GET as the primary method.
+- `metaTitle`: String. Custom SEO page title. Recommended length: 50–60 characters.
+- `metaDescription`: String. Custom meta description. Recommended length: 120–160 characters.
+- `slug`: String. Unique, URL-friendly product slug. Reuse the existing slug field if available.
+- `focusKeyword`: String. Primary target keyword for internal SEO analysis.
+- `secondaryKeywords`: Array of strings. Additional target keywords using a tag input component.
 
-The endpoint must accept the following query parameters:
+Add live character counters for the SEO title and meta description. Treat recommended lengths as guidance rather than strict limits.
 
-- `page`: Integer, starting from 1. Default: 1.
-- `item_per_page`: Integer representing the requested number of products per page. Default: 50.
+### Image SEO
 
-Validate both parameters and implement efficient database-level pagination.
+- Add editable alt text for each product image.
+- Support alt text for the main product image and gallery images.
+- Automatically suggest descriptive alt text based on the product name when no custom alt text is provided.
+- Render the actual alt attributes on product images.
 
-The response Content-Type must be:
+### Social Media SEO
 
-`application/json; charset=utf-8`
+Create a nested accordion named "Social Media Settings" containing:
 
-## 3. Required Response Structure
+- `ogTitle`: String.
+- `ogDescription`: String.
+- `ogImage`: Image reference or absolute URL.
 
-Return the response using exactly the following JSON structure:
+Use the existing media picker or image upload component.
+
+If these fields are empty, automatically fall back to the product SEO title, SEO description, and main product image.
+
+### Advanced SEO
+
+Create a nested accordion named "Advanced SEO Settings" containing:
+
+- `canonicalUrl`: Optional absolute URL.
+- `index`: Boolean, default true.
+- `follow`: Boolean, default true.
+
+Provide explanatory helper text for each setting.
+
+## 2. Google Search Result Preview
+
+Add a live Google search result preview inside the SEO accordion.
+
+Display:
+
+- Website name and favicon.
+- Product page URL.
+- SEO title.
+- Meta description.
+
+Update the preview immediately when the administrator changes any related input.
+
+Support desktop and mobile previews if appropriate.
+
+Make it clear that this is an approximate preview because Google may rewrite titles and descriptions.
+
+## 3. Automatic SEO Fallbacks
+
+All SEO fields should be optional unless required by the existing application.
+
+When custom SEO data is missing, generate sensible fallback values:
+
+- SEO title: Product name + store name.
+- Meta description: A clean, concise excerpt from the product description.
+- Slug: Generated from the product name using the existing slug system.
+- Canonical URL: The absolute public product detail URL.
+- Open Graph title: SEO title.
+- Open Graph description: SEO description.
+- Open Graph image: Main product image.
+- Image alt text: A descriptive product image label.
+- Index: true for published public products.
+- Follow: true.
+
+Strip HTML markup from generated meta descriptions.
+
+Do not overwrite manually entered SEO values when the product is updated.
+
+Support Persian text and Unicode correctly.
+
+## 4. Database and Backend Integration
+
+Extend the existing product model with an SEO object or equivalent fields, following the current database architecture.
+
+Suggested structure:
 
 ```json
 {
-  "success": true,
-  "products": [
-    {
-      "title": "گوشی موبایل سامسونگ",
-      "id": "585441",
-      "price": 50000000,
-      "old_price": 51500000,
-      "category": "گوشی موبایل",
-      "image": "https://your-site.com/images/product.jpg",
-      "color": "مشکی",
-      "guarantee": "گارانتی شرکتی",
-      "is_available": true,
-      "url": "https://your-site.com/products/product-slug"
-    }
-  ],
-  "total_items": 150,
-  "pages_count": 3,
-  "item_per_page": 50,
-  "page_num": 1
+  "seo": {
+    "metaTitle": "",
+    "metaDescription": "",
+    "focusKeyword": "",
+    "secondaryKeywords": [],
+    "canonicalUrl": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "ogImage": "",
+    "index": true,
+    "follow": true
+  }
 }
 ```
 
-### Root-Level Fields
-
-| Field | Type | Required |
-|---|---|---|
-| success | Boolean | No |
-| products | Array of objects | Yes |
-| total_items | Integer | No |
-| pages_count | Integer | Yes |
-| item_per_page | Integer | No |
-| page_num | Integer | No |
-
-Include all root-level fields for completeness.
-
-## 4. Product Field Mapping
-
-Each product must follow the exact Emalls field names and data types:
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| title | String | Yes | Actual product name |
-| id | String | No | Unique product identifier in our system |
-| price | Integer | Yes | Current selling price in Iranian Toman |
-| old_price | Nullable Integer | No | Original price before discount, in Toman |
-| category | String | Yes | Product category name |
-| image | String | Yes | Absolute URL of the main product image |
-| color | String | No | Product color name |
-| guarantee | String | No | Product warranty description |
-| is_available | Boolean | Yes | Current product availability |
-| url | String | Yes | Absolute URL of the product detail page |
-
-Map these fields dynamically from the existing database and business logic.
-
-Do not return hardcoded or mock product data.
-
-## 5. Pricing Rules
-
-- All prices must be returned as integers in Iranian Toman.
-- Inspect the existing pricing system to determine whether prices are stored in Rial or Toman.
-- If prices are stored in Rial, convert them to Toman by dividing by 10.
-- Do not perform currency conversion if prices are already stored in Toman.
-- The `price` field must represent the actual current selling price.
-- The `old_price` field must represent the original price before discount.
-- If no discount exists, return `null` for `old_price` or omit the optional field.
-- Reuse the existing pricing and discount calculation logic.
-- Never return formatted price strings, currency symbols, or thousands separators.
-
-## 6. Product Availability
-
-Determine `is_available` using the existing inventory and product availability logic.
-
-- Return `true` when the product is currently available for purchase.
-- Return `false` when the product is unavailable or out of stock.
-- Include published out-of-stock products with `is_available: false`.
-- Exclude deleted, unpublished, hidden, and draft products.
-- Do not return availability as a string or integer.
-
-If the application supports product variants, inspect how variant-specific prices, colors, inventory, and URLs are managed. Choose a consistent mapping that reflects the actual purchasable product and document the chosen approach.
-
-## 7. Product and Image URLs
-
-- Return absolute, publicly accessible HTTPS URLs.
-- Use the existing public storefront URL configuration.
-- Reuse existing product slug and URL generation logic.
-- Use the main product image.
-- Support existing CDN or object storage configurations.
-- Do not return relative paths, localhost URLs, admin URLs, or temporary signed URLs.
-- Do not expose internal file system paths.
-
-If necessary, introduce a configurable environment variable such as `PUBLIC_SITE_URL`, following the existing configuration conventions.
-
-## 8. Pagination
-
-Implement pagination at the database level.
-
-Use the following calculation:
-
-```javascript
-const offset = (page - 1) * itemPerPage;
-const pagesCount = Math.ceil(totalItems / itemPerPage);
-```
+Reuse existing slug and image models instead of duplicating fields.
 
 Requirements:
 
-- `total_items` must represent the total number of eligible products before pagination.
-- `pages_count` must represent the total number of pages.
-- `page_num` must represent the requested page.
-- `item_per_page` must represent the effective page size.
-- Use deterministic sorting with a unique and stable ordering key.
-- Avoid duplicate or missing products across pages when the underlying dataset is unchanged.
-- Return an empty products array when the requested page exceeds the available pages.
-- Return `pages_count: 0` when no eligible products exist.
+- Update product creation and update APIs.
+- Update validation schemas and TypeScript types where applicable.
+- Return the required SEO fields from product detail APIs.
+- Ensure SEO data is correctly saved and retrieved.
+- Populate saved SEO data when editing an existing product.
+- Maintain backward compatibility with existing products.
+- Add safe database migrations if required.
+- Validate URLs and sanitize user-provided metadata.
+- Restrict SEO management operations to authorized administrators.
 
-## 9. Architecture and Performance
+## 5. Product Page HTML Metadata
 
-Follow the existing application architecture.
+Render dynamic, product-specific SEO metadata in the HTML head of every public product detail page.
 
-Where appropriate, separate responsibilities into:
+Generate the following tags using actual product data:
 
-- Route
-- Controller
-- Service
-- Repository or database query layer
-- Product response mapper
-- Query parameter validation
+```html
+<title>Product SEO Title</title>
+
+<meta name="description" content="Product SEO Description" />
+
+<meta name="robots" content="index, follow" />
+
+<link rel="canonical" href="https://example.com/products/product-slug" />
+
+<meta property="og:type" content="product" />
+<meta property="og:site_name" content="Store Name" />
+<meta property="og:title" content="Product Open Graph Title" />
+<meta property="og:description" content="Product Open Graph Description" />
+<meta property="og:url" content="https://example.com/products/product-slug" />
+<meta property="og:image" content="https://example.com/images/product.jpg" />
+<meta property="og:image:alt" content="Product Image Description" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Product SEO Title" />
+<meta name="twitter:description" content="Product SEO Description" />
+<meta name="twitter:image" content="https://example.com/images/product.jpg" />
+<meta name="twitter:image:alt" content="Product Image Description" />
+```
+
+Generate the robots directive dynamically based on the index and follow settings.
+
+Ensure that each page has only one title, one canonical URL, and one meta description.
+
+Do not generate a meta keywords tag. Google does not use it as a ranking signal. Focus keywords and secondary keywords are intended for internal SEO analysis only.
+
+## 6. Server-Side Rendering and Crawlability
+
+This is a critical requirement.
+
+Ensure that product metadata and structured data are available in the initial HTML response received by search engine crawlers.
+
+Inspect the existing frontend architecture and implement the appropriate solution:
+
+- Next.js App Router: Use `generateMetadata` and server components where appropriate.
+- Next.js Pages Router: Use server-side rendering and the appropriate Head component.
+- Nuxt: Use server-rendered SEO metadata.
+- Express with templates: Render metadata directly in server-side templates.
+- React or Vue SPA: Evaluate SSR, SSG, or prerendering compatible with the existing architecture.
+
+Do not rely exclusively on client-side JavaScript to inject SEO metadata after page load.
+
+Do not migrate the entire application to a different framework without approval. If the current architecture prevents reliable server-rendered SEO, explain the limitation and propose the least disruptive solution.
+
+## 7. Product Structured Data (JSON-LD)
+
+Automatically generate Schema.org Product structured data on every eligible product detail page.
+
+Use actual product data from the database.
+
+Include the following properties whenever applicable:
+
+- `@context`: https://schema.org
+- `@type`: Product
+- `@id`
+- `name`
+- `description`
+- `image`
+- `url`
+- `sku`
+- `brand`
+- `category`
+- `gtin`, when available
+- `mpn`, when available
+- `offers`
+- `aggregateRating`, only when genuine ratings exist
+- `review`, only when genuine eligible reviews exist
+
+The Offer object should include:
+
+- `@type`: Offer
+- `url`
+- `price`
+- `priceCurrency`
+- `availability`
+- `itemCondition`, when known
+- `seller`, when applicable
+- `priceValidUntil`, only when a real expiration date exists
+
+Example:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "@id": "https://example.com/products/product-slug#product",
+  "name": "Actual Product Name",
+  "description": "Actual Product Description",
+  "image": [
+    "https://example.com/images/product.jpg"
+  ],
+  "sku": "ACTUAL-SKU",
+  "brand": {
+    "@type": "Brand",
+    "name": "Actual Brand"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": "https://example.com/products/product-slug",
+    "priceCurrency": "IRR",
+    "price": 500000000,
+    "availability": "https://schema.org/InStock"
+  }
+}
+```
+
+Important pricing requirements:
+
+- The storefront may display prices in Iranian Toman.
+- Schema.org priceCurrency must use a valid ISO 4217 currency code.
+- Use IRR for Iranian Rial.
+- If the actual product price is stored in Toman, multiply it by 10 when generating an IRR-denominated structured data price.
+- Never use IRT or TOMAN as an ISO currency code.
+- Keep structured data pricing consistent with the actual displayed product price.
+- Do not change the existing Emalls API pricing logic, which requires Toman.
 
 Additional requirements:
 
-- Avoid N+1 database queries.
-- Fetch only the necessary database fields.
-- Load related categories, images, inventory, and variants efficiently.
-- Do not load the entire product catalog into memory.
-- Preserve compatibility with existing APIs and application features.
-- Avoid unnecessary dependencies.
-- Add caching only if it does not cause outdated pricing or availability information.
+- Generate availability dynamically from actual inventory.
+- Support InStock, OutOfStock, PreOrder, and other applicable availability states.
+- Handle product variants using appropriate ProductGroup, Product, or Offer structures when applicable.
+- Never generate fake ratings, reviews, brands, identifiers, or prices.
+- Omit unavailable optional properties.
+- Safely serialize JSON-LD to prevent script injection.
+- Keep structured data consistent with visible page content.
 
-## 10. Security and Error Handling
+## 8. Breadcrumb Structured Data
 
-- Make the endpoint accessible to the Emalls crawler without requiring customer authentication.
-- Do not expose sensitive product information, supplier costs, internal metadata, credentials, or customer data.
-- Validate and sanitize all query parameters.
-- Use the existing error-handling and logging mechanisms.
-- Return appropriate HTTP status codes for invalid requests and server errors.
-- Do not expose stack traces or database errors.
-- If implementing rate limiting, ensure that legitimate Emalls crawling is not disrupted.
-- Do not introduce authentication requirements that could prevent Emalls from accessing the feed.
+Implement BreadcrumbList JSON-LD based on the actual product category hierarchy.
 
-## 11. Testing
+Example:
 
-Add tests using the project's existing testing framework.
+Home → Category → Subcategory → Product
 
-Cover the following scenarios:
+Use real, absolute URLs and correct breadcrumb positions.
 
-- Successful product feed request.
-- Default pagination parameters.
-- Custom page and page size.
-- Invalid pagination parameters.
-- Empty product catalog.
-- Out-of-range page number.
-- Discounted and non-discounted products.
-- Available and unavailable products.
-- Rial-to-Toman conversion when applicable.
-- Absolute product and image URLs.
-- Persian Unicode characters.
-- Correct JSON field names and data types.
-- Exclusion of unpublished and deleted products.
+Also ensure that the visible breadcrumb navigation matches the structured data.
 
-## 12. Documentation and Deliverables
+## 9. Product Page On-Page SEO
 
-After implementation:
+Ensure every product detail page includes:
 
-1. Provide a summary of all created and modified files.
-2. Explain how existing database fields are mapped to Emalls fields.
-3. Document any new environment variables.
-4. Provide the final API endpoint URL.
-5. Provide example cURL commands.
-6. Provide an example JSON response.
-7. Explain how pricing, inventory, and product variants are handled.
-8. Run the relevant tests and report their actual results.
-9. Report any missing required product fields or unresolved integration issues.
+- One clear primary H1 containing the product name.
+- Semantic H2 and H3 headings for product descriptions, specifications, and reviews.
+- Descriptive image alt attributes.
+- Crawlable internal links using standard anchor elements.
+- A readable and unique product URL.
+- Mobile-friendly layout.
+- Accessible semantic HTML.
+- Proper image dimensions to reduce layout shifts.
+- Optimized image loading.
+- Lazy loading for non-critical images.
+- Appropriate loading priority for the main above-the-fold product image.
 
-## Important Constraints
+Do not hide important product content from search engine crawlers.
 
-- Implement the feature directly inside my existing Node.js application.
-- Do not just provide example code or a theoretical implementation.
-- Do not change unrelated application features.
-- Do not invent database fields or business logic.
-- Do not rename the Emalls response fields.
-- Do not wrap the response inside another `data` object.
-- Maintain strict compatibility with the official Emalls JSON specification.
-- Preserve Persian product names and category names.
-- If a required field cannot be mapped reliably, report the issue instead of fabricating a value.
+## 10. XML Sitemap
 
-Start by inspecting the existing codebase, then implement the complete integration, run the tests, and document the result.
+Implement or update the dynamic XML sitemap.
+
+Ensure that:
+
+- All published, indexable, canonical product URLs are included.
+- Deleted, unpublished, draft, and noindex products are excluded.
+- Non-canonical duplicate URLs are excluded.
+- Product URLs are absolute and use the configured public domain.
+- The lastmod value reflects meaningful product updates.
+- Sitemap entries are updated when products are created, updated, or deleted.
+- Large catalogs use sitemap indexes and multiple sitemap files when necessary.
+
+Reuse the existing sitemap implementation if one exists.
+
+Expose the sitemap through an appropriate public URL, such as:
+
+`/sitemap.xml`
+
+## 11. Robots.txt
+
+Implement or update `/robots.txt` without breaking existing crawler rules.
+
+Requirements:
+
+- Allow crawling of public product pages and required frontend assets.
+- Prevent unnecessary crawling of appropriate internal or administrative paths.
+- Include the absolute sitemap URL.
+- Do not accidentally block the entire website.
+- Do not block pages solely because they have a noindex directive; crawlers must be able to read that directive.
+- Do not treat robots.txt as an authentication or security mechanism.
+
+## 12. Slug and Canonical URL Management
+
+- Ensure product slugs are unique.
+- Reuse the existing routing structure.
+- Support Persian or English slugs according to existing project conventions.
+- Prevent duplicate product URLs.
+- Generate self-referencing canonical URLs by default.
+- Allow authorized administrators to override the canonical URL.
+- Implement permanent 301 redirects from previous product URLs when slugs change.
+- Avoid redirect loops and redirect chains.
+- Return proper HTTP 404 or 410 responses for removed products where appropriate.
+- Prevent unpublished and private products from being publicly exposed.
+
+## 13. SEO Analysis and Validation
+
+Add a lightweight SEO checklist inside the product SEO accordion.
+
+Analyze the following:
+
+- SEO title exists.
+- SEO title length is within the recommended range.
+- Meta description exists.
+- Meta description length is within the recommended range.
+- Product slug is valid.
+- Focus keyword appears naturally in the SEO title.
+- Focus keyword appears naturally in the description.
+- Main product image has alt text.
+- Product has a meaningful description.
+- Canonical URL is valid.
+- Product indexing settings are appropriate.
+
+Display Passed, Warning, or Needs Improvement states.
+
+Optionally calculate an internal SEO completeness score from 0 to 100.
+
+This score must be clearly labeled as an internal heuristic, not an official Google ranking score.
+
+Do not encourage keyword stuffing or artificial keyword density targets.
+
+## 14. Performance and Security
+
+- Avoid unnecessary database queries.
+- Reuse existing product data when generating metadata.
+- Prevent XSS and HTML injection through SEO fields.
+- Escape metadata values correctly.
+- Validate external image and canonical URLs.
+- Ensure cached metadata is invalidated when product information changes.
+- Avoid duplicate metadata caused by frontend navigation.
+- Preserve existing product management and storefront functionality.
+- Do not expose internal or sensitive database fields.
+
+## 15. Testing and Verification
+
+Add tests using the existing project testing framework.
+
+Verify:
+
+- Creating a product with custom SEO data.
+- Editing and persisting SEO data.
+- Existing products without SEO fields.
+- Automatic fallback metadata.
+- Persian and Unicode text.
+- Correct canonical URLs.
+- Index and noindex behavior.
+- Unique slugs and slug redirects.
+- Valid Product JSON-LD.
+- Correct currency conversion.
+- Dynamic price and inventory updates.
+- Sitemap inclusion and exclusion.
+- Initial server-rendered HTML metadata.
+- No duplicate title or meta description tags.
+- Safe handling of malicious input.
+
+Inspect the actual HTML response using an HTTP client or curl to verify that metadata is present before client-side JavaScript executes.
+
+Provide instructions for validating deployed product pages using Google Rich Results Test and Google Search Console URL Inspection.
+
+## 16. Final Deliverables
+
+Implement the feature directly in the existing application, not as a standalone demo.
+
+After implementation, provide:
+
+1. Summary of created and modified files.
+2. Updated database schema.
+3. Updated product creation and editing APIs.
+4. Description of the new SEO accordion.
+5. Example rendered HTML metadata.
+6. Example Product and BreadcrumbList JSON-LD.
+7. Sitemap and robots.txt URLs.
+8. Explanation of SEO fallback behavior.
+9. Explanation of the rendering strategy.
+10. Actual test results.
+11. Any remaining limitations or deployment requirements.
+
+Do not modify unrelated features, introduce unnecessary dependencies, fabricate product data, or break existing APIs.
+
+Start by inspecting the existing codebase and then implement the complete SEO system.
