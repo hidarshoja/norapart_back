@@ -53,16 +53,45 @@ function createStorefrontRouter(db, env = process.env, options = {}) {
     const category = () => ({ model: db.Category, as: 'categories', attributes: ['id', 'name'], where: { statuse: 'active' }, required: true });
 
     router.get('/shop/:slug', handler(async (req, res) => {
-        let product = await db.Product.findOne({ where: { slug: req.params.slug, statuse: 'active' },
+        const productQuery = (includeAltText) => db.Product.findOne({
+            where: { slug: req.params.slug, statuse: 'active' },
             attributes: ['id', 'name', 'slug', 'description', 'price', 'price_with_off', 'amount', 'call_for_price', 'machine', 'brand', 'material', 'statuse', 'seo', 'seo_title', 'seo_description'],
-            include: [category(), { model: db.ProductImage, as: 'images', attributes: ['image_url', 'alt_text'], where: { statuse: 'active' }, separate: true, order: [['id', 'ASC']] },
-                { model: db.ProductComment, as: 'comments', attributes: ['body', 'rate', 'status'], where: { status: 'published' }, separate: true,
-                    include: [{ model: db.User, as: 'user', attributes: ['first_name', 'last_name'] }] }],
+            include: [
+                category(),
+                {
+                    model: db.ProductImage,
+                    as: 'images',
+                    attributes: includeAltText ? ['image_url', 'alt_text'] : ['image_url'],
+                    where: { statuse: 'active' },
+                    separate: true,
+                    order: [['id', 'ASC']],
+                },
+                {
+                    model: db.ProductComment,
+                    as: 'comments',
+                    attributes: ['body', 'rate', 'status'],
+                    where: { status: 'published' },
+                    separate: true,
+                    include: [{ model: db.User, as: 'user', attributes: ['first_name', 'last_name'] }],
+                },
+            ],
         });
+
+        let product;
+        try {
+            product = await productQuery(true);
+        } catch (error) {
+            if (!/Unknown column ['`]?alt_text['`]?/i.test(String(error?.message || error?.original?.message || ''))) throw error;
+            product = await productQuery(false);
+        }
         if (!product) {
-            const history = await db.ProductSlug.findByPk(req.params.slug);
-            const current = history && await db.Product.findOne({ where: { id: history.product_id, statuse: 'active' }, attributes: ['slug'], include: [category()] });
-            if (current && current.slug !== req.params.slug) return res.redirect(301, `${siteOrigin(env)}/shop/${encodeURIComponent(current.slug)}/`);
+            try {
+                const history = await db.ProductSlug.findByPk(req.params.slug);
+                const current = history && await db.Product.findOne({ where: { id: history.product_id, statuse: 'active' }, attributes: ['slug'], include: [category()] });
+                if (current && current.slug !== req.params.slug) return res.redirect(301, `${siteOrigin(env)}/shop/${encodeURIComponent(current.slug)}/`);
+            } catch (error) {
+                console.warn('product_slugs lookup skipped:', error.message);
+            }
             return res.status(404).type('html').send('<!doctype html><html lang="fa" dir="rtl"><head><meta name="robots" content="noindex"><title>محصول یافت نشد</title></head><body><h1>محصول یافت نشد</h1><a href="/shop">فروشگاه</a></body></html>');
         }
         product = product.get({ plain: true });

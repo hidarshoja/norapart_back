@@ -174,92 +174,108 @@ const create = async (req, res) => {
     }
 };
 
+function isMissingAltTextColumn(error) {
+    const message = String(error?.message || error?.original?.message || '');
+    return /Unknown column ['`]?alt_text['`]?/i.test(message);
+}
+
+async function findProductForShow(req, { includeAltText = true } = {}) {
+    return db.Product.findOne({
+        where: { slug: req.params.slug, ...(req.user?.role === 'admin' ? {} : { statuse: 'active' }) },
+        attributes: req.user?.role === 'admin' ? undefined : { exclude: ['cooperation_price'] },
+        include: [
+            {
+                model: db.Category,
+                as: 'categories',
+                attributes: ['id', 'name'],
+                ...(req.user?.role === 'admin' ? {} : { where: { statuse: 'active' }, required: true }),
+            },
+            {
+                model: db.ProductImage,
+                as: 'images',
+                attributes: includeAltText ? ['id', 'image_url', 'alt_text'] : ['id', 'image_url'],
+                separate: true,
+                order: [['id', 'ASC']],
+                ...(req.user?.role === 'admin' ? {} : { where: { statuse: 'active' } }),
+            },
+            {
+                model: db.ProductComment,
+                as: 'comments',
+                attributes: ['body', 'rate', 'status', 'createdAt'],
+                where: { status: 'published' },
+                required: false,
+                include: [{
+                    model: db.User,
+                    as: 'user',
+                    attributes: ['first_name', 'last_name'],
+                }],
+            },
+        ],
+    });
+}
+
 // ! show product by slug
 const show = async (req, res) => {
     try {
-        const product = await db.Product.findOne({
-            where: { slug: req.params.slug, ...(req.user?.role === 'admin' ? {} : { statuse: 'active' }) },
-            attributes: req.user?.role === 'admin' ? undefined : { exclude: ['cooperation_price'] },
-            include: [
-                {
-                  model: db.Category,
-                  as: 'categories', 
-                  attributes: ['id', 'name'],
-                  ...(req.user?.role === 'admin' ? {} : { where: { statuse: 'active' }, required: true }),
-                },
-                {
-                  model: db.ProductImage,
-                  as: 'images', 
-                  attributes: ['id', 'image_url', 'alt_text'],
-                  separate: true, order: [['id', 'ASC']],
-                  ...(req.user?.role === 'admin' ? {} : { where: { statuse: 'active' } }),
-                },
-                {
-                    model: db.ProductComment,
-                    as: 'comments',
-                    attributes: ['body','rate','status','createdAt'],
-                    where: { status: 'published' }, required: false,
-                    include:[{
-                        model:db.User,
-                        as:'user',
-                        attributes: ['first_name','last_name']
-                    }]
-                },
-              ],
-        });
+        let product;
+        try {
+            product = await findProductForShow(req, { includeAltText: true });
+        } catch (error) {
+            if (!isMissingAltTextColumn(error)) throw error;
+            console.warn('product_images.alt_text missing; retrying show without alt_text. Run: npm run migrate:product-seo');
+            product = await findProductForShow(req, { includeAltText: false });
+        }
 
         if (!product) {
-            const history = await db.ProductSlug.findByPk(req.params.slug);
-            const current = history && await db.Product.findByPk(history.product_id, { attributes: ['slug', 'statuse'] });
-            if (current?.statuse === 'active' && current.slug !== req.params.slug) return res.redirect(301, `/api/product/show/${encodeURIComponent(current.slug)}`);
+            try {
+                const history = await db.ProductSlug.findByPk(req.params.slug);
+                const current = history && await db.Product.findByPk(history.product_id, { attributes: ['slug', 'statuse'] });
+                if (current?.statuse === 'active' && current.slug !== req.params.slug) {
+                    return res.redirect(301, `/api/product/show/${encodeURIComponent(current.slug)}`);
+                }
+            } catch (error) {
+                console.warn('product_slugs lookup skipped:', error.message);
+            }
             return res.status(404).json({ message: 'محصول یافت نشد' });
         }
         const data = await db.ProductComment.findAll({
-            where: { product_id:product.id, status: 'published' }, // Filter by product_id
+            where: { product_id: product.id, status: 'published' },
             attributes: [
-                [Sequelize.fn("AVG", Sequelize.col("rate")), "average"], // Calculate average rating
-                [Sequelize.fn("COUNT", Sequelize.col("id")), "totalCount"], // Total count of reviews
-                [Sequelize.col("rate"), "rating"], // Group by rate
-                [Sequelize.fn("COUNT", Sequelize.col("rate")), "count"], // Count for each rating
+                [Sequelize.fn('AVG', Sequelize.col('rate')), 'average'],
+                [Sequelize.fn('COUNT', Sequelize.col('id')), 'totalCount'],
+                [Sequelize.col('rate'), 'rating'],
+                [Sequelize.fn('COUNT', Sequelize.col('rate')), 'count'],
             ],
-            group: ["rate"], // Group results by `rate`
-            raw: true, // Return raw data
+            group: ['rate'],
+            raw: true,
         });
 
-        // Prepare response
         const totalCount = data.reduce((acc, cur) => acc + Number(cur.count), 0);
-
-        // Calculate average
         const average = data.reduce(
             (acc, cur) => acc + Number(cur.rating) * Number(cur.count),
             0
         ) / totalCount;
-
-        // Initialize counts for all ratings (1 to 5)
         const counts = [1, 2, 3, 4, 5].map((rating) => ({
             rating,
             count: data.find((d) => Number(d.rating) === rating)?.count || 0,
         }));
-
-        // Prepare final review object
         const reviews = {
-            average: totalCount ? parseFloat(average.toFixed(1)) : 0, // Rounded average rating to 1 decimal
-            totalCount: parseInt(totalCount), // Total count of reviews
+            average: totalCount ? parseFloat(average.toFixed(1)) : 0,
+            totalCount: parseInt(totalCount, 10),
             counts,
         };
 
-        
         const plain = product.get({ plain: true });
         let pageSeo;
         if (req.user?.role !== 'admin') {
             try { pageSeo = buildSeo(plain); }
-            catch (error) { if (process.env.NODE_ENV === 'production') throw error; }
+            catch (error) { console.warn('pageSeo skipped:', error.message); }
         }
         res.set('Cache-Control', 'no-store');
         return res.status(200).json({ reviews, product, pageSeo });
     } catch (error) {
-        console.log(error)
-        res.status(500).json({ message: 'دریافت محصول انجام نشد' })
+        console.log(error);
+        res.status(500).json({ message: 'دریافت محصول انجام نشد' });
     }
 }
 
