@@ -18,6 +18,7 @@ const ProductCommentRoutes = require('./routes/product-comment.routes');
 const contactRoutes = require('./routes/contact.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const torobProductRoutes = require('./routes/torob.routes');
+const emallsRoutes = require('./routes/emalls.routes');
 dotenv.config();
 
 // ! init app
@@ -63,6 +64,7 @@ app.use("/api/product-comment", ProductCommentRoutes);
 app.use("/api/contact", contactRoutes);
 app.use('/api/notification',notificationRoutes)
 app.use('/api/v1/torob',torobProductRoutes)
+app.use('/api/emalls', emallsRoutes);
 // ! start server
 const PORT = process.env.PORT || 5000;
 db.sequelize.sync().then(() => {
