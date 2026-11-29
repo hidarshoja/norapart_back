@@ -66,13 +66,6 @@ const createProductValidation = [
     .isString()
     .withMessage("نوع خودرو بایستی حروف باشد"),
 
-    body("category_id")
-    .trim()
-    .notEmpty()
-    .withMessage("نوع خودرو را وارد کنید")
-    .isString()
-    .withMessage("نوع خودرو بایستی حروف باشد"),
-
   body("brand")
     .trim()
     .notEmpty()
@@ -150,13 +143,6 @@ const updateProductValidation = [
       .withMessage("دسته بندی محصول به صورت عدد است."),
 
   body("machine")
-      .trim()
-      .notEmpty()
-      .withMessage("نوع خودرو را وارد کنید")
-      .isString()
-      .withMessage("نوع خودرو بایستی حروف باشد"),
-
-  body("category_id")
       .trim()
       .notEmpty()
       .withMessage("نوع خودرو را وارد کنید")
